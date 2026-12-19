@@ -1,0 +1,3200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="数学游乐场" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>数学游乐场 · Math Arcade</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-elev: #1e293b;
+      --bg-card: #1e293b;
+      --bg-card-hover: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+      --radius: 16px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior: none;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: calc(10px + var(--safe-top)) 14px 10px 14px;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(51, 65, 85, 0.7);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .app-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: linear-gradient(135deg, #38bdf8, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 40px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s, border-color 0.15s;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+      background: #2b3b52;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: var(--amber);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Main Containers */
+    .hub-view {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px 14px calc(28px + var(--safe-bottom));
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(52, 211, 153, 0.12));
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero-banner h2 {
+      margin: 0 0 4px 0;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .hero-banner p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .cat-section {
+      margin-bottom: 22px;
+    }
+
+    .cat-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 0 0 10px 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .cat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .game-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+      text-align: left;
+      width: 100%;
+      color: var(--text);
+    }
+
+    .game-card:active {
+      transform: scale(0.98);
+      background: var(--bg-card-hover);
+      border-color: var(--cyan);
+    }
+
+    .game-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .game-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .game-info h3 {
+      margin: 0 0 3px 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .game-info p {
+      margin: 0 0 6px 0;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .game-stat {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--cyan);
+    }
+
+    /* Game Stage */
+    .game-stage {
+      display: none;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 12px calc(24px + var(--safe-bottom));
+    }
+
+    .game-stage.active {
+      display: block;
+    }
+
+    .panel {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #263348;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s, background 0.15s, border-color 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      border-color: #38bdf8;
+      color: #fff;
+    }
+
+    .btn.emerald {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border-color: #34d399;
+      color: #fff;
+    }
+
+    .btn.amber {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      border-color: #fbbf24;
+      color: #0f172a;
+    }
+
+    .btn.rose {
+      background: rgba(251, 113, 133, 0.18);
+      border-color: rgba(251, 113, 133, 0.5);
+      color: #fda4af;
+    }
+
+    .btn.active-tool {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    .btn.sm {
+      min-height: 36px;
+      padding: 0 10px;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .pill-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .pill-tabs::-webkit-scrollbar { display: none; }
+
+    .chip {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #162033;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chip.selected {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .chip.cleared {
+      border-color: rgba(52, 211, 153, 0.5);
+      color: var(--emerald);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(26px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--cyan);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Specific Game Styles */
+    .formula-display {
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      padding: 10px;
+      background: #0b1220;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      color: var(--amber);
+      margin-bottom: 10px;
+    }
+
+    .guess-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr) 56px;
+      gap: 6px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+
+    .guess-cell {
+      padding: 6px 4px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .g-exact { background: rgba(52, 211, 153, 0.22); border-color: #34d399; color: #6ee7b7; }
+    .g-close { background: rgba(251, 191, 36, 0.22); border-color: #fbbf24; color: #fde68a; }
+    .g-wrong { background: rgba(148, 163, 184, 0.14); border-color: #475569; color: #94a3b8; }
+
+    /* Prime Rush Keypad */
+    .prime-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .prime-btn {
+      min-height: 52px;
+      border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: linear-gradient(180deg, #1e293b, #162033);
+      color: var(--cyan);
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s, background 0.1s;
+    }
+    .prime-btn:active {
+      transform: scale(0.93);
+      background: rgba(56, 189, 248, 0.25);
+    }
+
+    /* 24 Game Cards */
+    .cards-24 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .card-24 {
+      min-height: 84px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: linear-gradient(145deg, #1e293b, #152033);
+      color: var(--text);
+      font-size: 30px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .card-24.selected {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.28);
+      transform: translateY(-2px);
+      color: var(--cyan);
+    }
+    .card-24.used {
+      opacity: 0.22;
+      pointer-events: none;
+    }
+    .ops-24 {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .op-btn {
+      min-width: 52px;
+      min-height: 48px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #263348;
+      color: var(--amber);
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .op-btn.selected {
+      background: rgba(251, 191, 36, 0.22);
+      border-color: var(--amber);
+    }
+
+    /* Lights Out Grid */
+    .lights-grid {
+      display: grid;
+      gap: 8px;
+      max-width: 360px;
+      margin: 12px auto;
+      aspect-ratio: 1 / 1;
+    }
+    .light-cell {
+      position: relative;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      cursor: pointer;
+      transition: background 0.15s, box-shadow 0.15s, transform 0.08s;
+    }
+    .light-cell:active {
+      transform: scale(0.93);
+    }
+    .light-cell.on {
+      background: radial-gradient(circle at 35% 35%, #fef08a, #f59e0b);
+      border-color: #fde047;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.45);
+    }
+    .light-cell.hint-dot::after {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #fff;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 10px #38bdf8;
+    }
+
+    /* Nonogram */
+    .nono-wrap {
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+      padding: 6px 0;
+    }
+    .nono-table {
+      border-collapse: collapse;
+      touch-action: none;
+    }
+    .nono-clue-col {
+      vertical-align: bottom;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 2px 1px 4px;
+      line-height: 1.2;
+    }
+    .nono-clue-row {
+      text-align: right;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 0 6px 0 2px;
+      white-space: nowrap;
+    }
+    .nono-clue-done {
+      color: var(--emerald);
+      opacity: 0.6;
+    }
+    .nono-cell {
+      border: 1px solid #334155;
+      background: #0f172a;
+      text-align: center;
+      vertical-align: middle;
+      cursor: pointer;
+      font-weight: 800;
+      color: var(--rose);
+      padding: 0;
+    }
+    .nono-cell.filled {
+      background: var(--cyan);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2);
+    }
+    .nono-cell.thick-r { border-right: 2px solid #64748b; }
+    .nono-cell.thick-b { border-bottom: 2px solid #64748b; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .shake { animation: shake 0.22s ease-in-out; }
+  </style>
+</head>
+<body>
+  <!-- Sticky App Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <button id="btn-back" class="icon-btn" style="display:none;" aria-label="返回大厅">← 大厅</button>
+      <div id="header-title" class="app-title">数学游乐场</div>
+    </div>
+    <div class="header-right">
+      <div id="hub-stars" class="badge-pill">★ 0</div>
+      <button id="btn-sound" class="icon-btn" aria-label="音效开关">🔇</button>
+    </div>
+  </header>
+
+  <!-- Home Hub View -->
+  <main id="hub-view" class="hub-view">
+    <div class="hero-banner">
+      <div>
+        <h2>9 合 1 离线数学游乐场</h2>
+        <p>纯本地运行、免自签、自动存档。随时随地用手指玩转几何、函数、数论与线性代数。</p>
+      </div>
+    </div>
+    <div id="hub-categories"></div>
+  </main>
+
+  <!-- Active Game Stage -->
+  <section id="game-stage" class="game-stage"></section>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     0. SERVICE WORKER (SAFE OFFLINE PWA REGISTRATION) & NAMESPACED STORAGE
+     ========================================================================= */
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  const STORAGE_KEY = 'math_arcade_v1_stats';
+  const defaultStats = {
+    sound: false,
+    euclidCleared: [],
+    opticsCleared: [],
+    planarityMax: 1,
+    funcWins: 0,
+    funcStreak: 0,
+    primeHigh: 0,
+    t24Solved: 0,
+    lightsCleared: 0,
+    nonoSolved: 0,
+    lifeMaxGen: 0
+  };
+
+  function loadStats() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { ...defaultStats };
+      return { ...defaultStats, ...JSON.parse(raw) };
+    } catch {
+      return { ...defaultStats };
+    }
+  }
+
+  let stats = loadStats();
+  function saveStats() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+    } catch {}
+    updateStarsBadge();
+  }
+
+  function calcTotalStars() {
+    return (
+      stats.euclidCleared.length +
+      stats.opticsCleared.length +
+      Math.max(0, stats.planarityMax - 1) +
+      stats.funcWins +
+      Math.floor(stats.primeHigh / 500) +
+      stats.t24Solved +
+      stats.lightsCleared +
+      stats.nonoSolved
+    );
+  }
+
+  /* =========================================================================
+     1. WEB AUDIO SYNTHESIZER (ZERO EXTERNAL AUDIO FILES)
+     ========================================================================= */
+  let audioCtx = null;
+  function playTone(freq = 520, dur = 0.08, type = 'sine', vol = 0.12) {
+    if (!stats.sound) return;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch {}
+  }
+
+  function playWinSound() {
+    playTone(523.25, 0.1, 'triangle', 0.14);
+    setTimeout(() => playTone(659.25, 0.1, 'triangle', 0.14), 90);
+    setTimeout(() => playTone(783.99, 0.18, 'triangle', 0.14), 180);
+  }
+
+  function playErrorSound() {
+    playTone(180, 0.12, 'sawtooth', 0.1);
+  }
+
+  /* =========================================================================
+     2. UI UTILITIES (TOAST, HIGH-DPI CANVAS)
+     ========================================================================= */
+  let toastTimer = null;
+  function showToast(msg, dur = 2200) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), dur);
+  }
+
+  function setupHiDPICanvas(canvas, cssW, cssH) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w: cssW, h: cssH, dpr };
+  }
+
+  function getCanvasPos(canvas, e) {
+    const rect = canvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+
+  function dateSeed() {
+    const d = new Date();
+    const s = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function mulberry32(a) {
+    return function() {
+      let t = (a += 0x6d2b79f5);
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* =========================================================================
+     3. GAME 1: 极简尺规作图 (EUCLID MINI)
+     ========================================================================= */
+  const GameEuclid = (() => {
+    const EPS = 1e-4;
+    const levels = [
+      {
+        id: 1, name: '等边三角形', par: 2,
+        desc: '给定线段 AB，用圆规作出第三个顶点 C，使 △ABC 为等边三角形。',
+        hint: '分别以 A 和 B 为圆心、AB 为半径画两个圆，两圆交点即为 C！',
+        init: (w, h) => {
+          const y = h * 0.62, dx = Math.min(w, h) * 0.22;
+          return {
+            points: [{ x: w / 2 - dx, y, label: 'A' }, { x: w / 2 + dx, y, label: 'B' }],
+            lines: [{ p1: { x: w / 2 - dx, y }, p2: { x: w / 2 + dx, y }, given: true }],
+            circles: []
+          };
+        },
+        check: (state) => {
+          const A = state.points[0], B = state.points[1];
+          const ab = Math.hypot(B.x - A.x, B.y - A.y);
+          return state.allPoints.some(p =>
+            Math.abs(Math.hypot(p.x - A.x, p.y - A.y) - ab) < 4 &&
+            Math.abs(Math.hypot(p.x - B.x, p.y - B.y) - ab) < 4
+          );
+        }
+      },
+      {
+        id: 2, name: '中垂线', par: 3,
+        desc: '作出线段 AB 的垂直平分线。',
+        hint: '以 A、B 为圆心，AB 为半径画两个圆，连接两圆的上下两个交点即可。',
+        init: (w, h) => {
+          const y = h * 0.5, dx = Math.min(w, h) * 0.2;
+          return {
+            points: [{ x: w / 2 - dx, y, label: 'A' }, { x: w / 2 + dx, y, label: 'B' }],
+            lines: [{ p1: { x: w / 2 - dx, y }, p2: { x: w / 2 + dx, y }, given: true }],
+            circles: []
+          };
+        },
+        check: (state) => {
+          const A = state.points[0], B = state.points[1];
+          const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+          const vx = B.x - A.x, vy = B.y - A.y;
+          const vlen = Math.hypot(vx, vy);
+          return state.lines.some(l => {
+            if (l.given) return false;
+            const lx = l.p2.x - l.p1.x, ly = l.p2.y - l.p1.y;
+            const llen = Math.hypot(lx, ly);
+            if (llen < 1) return false;
+            const dot = Math.abs((lx * vx + ly * vy) / (llen * vlen));
+            const distM = Math.abs((l.p2.y - l.p1.y) * mx - (l.p2.x - l.p1.x) * my + l.p2.x * l.p1.y - l.p2.y * l.p1.x) / llen;
+            return dot < 0.03 && distM < 4;
+          });
+        }
+      },
+      {
+        id: 3, name: '线段中点', par: 3,
+        desc: '找出线段 AB 的中点 M。',
+        hint: '先作出 AB 的中垂线，它与直线 AB 的交点就是中点 M。',
+        init: (w, h) => {
+          const y = h * 0.52, dx = Math.min(w, h) * 0.22;
+          return {
+            points: [{ x: w / 2 - dx, y, label: 'A' }, { x: w / 2 + dx, y, label: 'B' }],
+            lines: [{ p1: { x: w / 2 - dx, y }, p2: { x: w / 2 + dx, y }, given: true }],
+            circles: []
+          };
+        },
+        check: (state) => {
+          const A = state.points[0], B = state.points[1];
+          const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+          return state.allPoints.some(p => Math.hypot(p.x - mx, p.y - my) < 4);
+        }
+      },
+      {
+        id: 4, name: '角平分线', par: 4,
+        desc: '给定 ∠AOB，作出它的角平分线。',
+        hint: '以 O 为圆心、OA 为半径画圆交 OB 于 D；再分别以 A、D 为圆心画等半径圆，连接 O 与两圆交点！',
+        init: (w, h) => {
+          const O = { x: w * 0.2, y: h * 0.72, label: 'O' };
+          const r = Math.min(w, h) * 0.35;
+          const A = { x: O.x + r, y: O.y, label: 'A' };
+          const B = { x: O.x + r * Math.cos(-Math.PI / 3), y: O.y + r * Math.sin(-Math.PI / 3), label: 'B' };
+          return {
+            points: [O, A, B],
+            lines: [{ p1: O, p2: A, given: true }, { p1: O, p2: B, given: true }],
+            circles: []
+          };
+        },
+        check: (state) => {
+          const O = state.points[0], A = state.points[1], B = state.points[2];
+          const angA = Math.atan2(A.y - O.y, A.x - O.x);
+          const angB = Math.atan2(B.y - O.y, B.x - O.x);
+          const mid = (angA + angB) / 2;
+          const bx = Math.cos(mid), by = Math.sin(mid);
+          return state.lines.some(l => {
+            if (l.given) return false;
+            const lx = l.p2.x - l.p1.x, ly = l.p2.y - l.p1.y;
+            const llen = Math.hypot(lx, ly);
+            if (llen < 1) return false;
+            const cross = Math.abs((lx * by - ly * bx) / llen);
+            const distO = Math.abs((l.p2.y - l.p1.y) * O.x - (l.p2.x - l.p1.x) * O.y + l.p2.x * l.p1.y - l.p2.y * l.p1.x) / llen;
+            return cross < 0.035 && distO < 4;
+          });
+        }
+      },
+      {
+        id: 5, name: '过点作垂线', par: 4,
+        desc: '过直线上的点 P，作出该直线的垂线。',
+        hint: '以 P 为圆心、PA 为半径画圆交直线于另一点 B；再作线段 AB 的中垂线即可！',
+        init: (w, h) => {
+          const y = h * 0.55, d = Math.min(w, h) * 0.18;
+          const P = { x: w * 0.5, y, label: 'P' };
+          const A = { x: w * 0.5 - d, y, label: 'A' };
+          return {
+            points: [P, A],
+            lines: [{ p1: A, p2: P, given: true }],
+            circles: []
+          };
+        },
+        check: (state) => {
+          const P = state.points[0];
+          return state.lines.some(l => {
+            if (l.given) return false;
+            const lx = l.p2.x - l.p1.x, ly = l.p2.y - l.p1.y;
+            const llen = Math.hypot(lx, ly);
+            if (llen < 1) return false;
+            const dot = Math.abs(lx / llen); // perpendicular to horizontal
+            const distP = Math.abs((l.p2.y - l.p1.y) * P.x - (l.p2.x - l.p1.x) * P.y + l.p2.x * l.p1.y - l.p2.y * l.p1.x) / llen;
+            return dot < 0.03 && distP < 4;
+          });
+        }
+      }
+    ];
+
+    function lineLineIntersect(l1, l2) {
+      const x1 = l1.p1.x, y1 = l1.p1.y, x2 = l1.p2.x, y2 = l1.p2.y;
+      const x3 = l2.p1.x, y3 = l2.p1.y, x4 = l2.p2.x, y4 = l2.p2.y;
+      const denom = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
+      if (Math.abs(denom) < EPS) return [];
+      const px = ((x1 * y2 - y1 * x2) * (x3 - x4) - (x1 - x2) * (x3 * y4 - y3 * x4)) / denom;
+      const py = ((x1 * y2 - y1 * x2) * (y3 - y4) - (y1 - y2) * (x3 * y4 - y3 * x4)) / denom;
+      return [{ x: px, y: py }];
+    }
+
+    function lineCircleIntersect(l, c) {
+      const dx = l.p2.x - l.p1.x, dy = l.p2.y - l.p1.y;
+      const fx = l.p1.x - c.c.x, fy = l.p1.y - c.c.y;
+      const a = dx * dx + dy * dy;
+      if (a < EPS) return [];
+      const b = 2 * (fx * dx + fy * dy);
+      const cc = fx * fx + fy * fy - c.r * c.r;
+      const disc = b * b - 4 * a * cc;
+      if (disc < -EPS) return [];
+      const s = Math.sqrt(Math.max(0, disc));
+      const t1 = (-b - s) / (2 * a);
+      const t2 = (-b + s) / (2 * a);
+      const res = [{ x: l.p1.x + t1 * dx, y: l.p1.y + t1 * dy }];
+      if (s > EPS) res.push({ x: l.p1.x + t2 * dx, y: l.p1.y + t2 * dy });
+      return res;
+    }
+
+    function circleCircleIntersect(c1, c2) {
+      const dx = c2.c.x - c1.c.x, dy = c2.c.y - c1.c.y;
+      const d = Math.hypot(dx, dy);
+      if (d < EPS || d > c1.r + c2.r + EPS || d < Math.abs(c1.r - c2.r) - EPS) return [];
+      const a = (c1.r * c1.r - c2.r * c2.r + d * d) / (2 * d);
+      const h = Math.sqrt(Math.max(0, c1.r * c1.r - a * a));
+      const xm = c1.c.x + (a * dx) / d, ym = c1.c.y + (a * dy) / d;
+      const rx = (-dy * h) / d, ry = (dx * h) / d;
+      const res = [{ x: xm + rx, y: ym + ry }];
+      if (h > EPS) res.push({ x: xm - rx, y: ym - ry });
+      return res;
+    }
+
+    let cleanup = () => {};
+
+    return {
+      mount(container) {
+        let lvlIdx = 0;
+        let tool = 'circle';
+        let state = { points: [], lines: [], circles: [], allPoints: [], history: [] };
+        let dragStart = null, dragCur = null, hoverSnap = null, solved = false;
+        let canvas, ctx, w = 340, h = 340;
+
+        container.innerHTML = `
+          <div class="panel">
+            <div class="pill-tabs" id="eu-tabs"></div>
+            <p id="eu-desc" style="margin:8px 0 0;font-size:13px;color:var(--muted);line-height:1.45;"></p>
+          </div>
+          <div class="canvas-wrap" id="eu-wrap" style="height:360px;">
+            <canvas id="eu-canvas"></canvas>
+          </div>
+          <div class="panel" style="margin-top:12px;">
+            <div class="row">
+              <div style="display:flex;gap:8px;">
+                <button class="btn active-tool" id="eu-tool-circle">◯ 圆规</button>
+                <button class="btn" id="eu-tool-line">／ 直尺</button>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn sm" id="eu-undo">撤销</button>
+                <button class="btn sm" id="eu-clear">清空</button>
+                <button class="btn sm amber" id="eu-hint">提示</button>
+              </div>
+            </div>
+            <div class="row" style="margin-top:8px;font-size:13px;color:var(--muted);">
+              <span id="eu-steps">步数: 0</span>
+              <span id="eu-par">目标步数: 2</span>
+            </div>
+          </div>
+        `;
+
+        canvas = container.querySelector('#eu-canvas');
+        const wrap = container.querySelector('#eu-wrap');
+
+        function computeAllPoints() {
+          const pts = [...state.points];
+          const addUnique = (p) => {
+            if (!isFinite(p.x) || !isFinite(p.y)) return;
+            if (p.x < -500 || p.x > w + 500 || p.y < -500 || p.y > h + 500) return;
+            if (!pts.some(q => Math.hypot(q.x - p.x, q.y - p.y) < 2)) pts.push(p);
+          };
+          for (let i = 0; i < state.lines.length; i++) {
+            for (let j = i + 1; j < state.lines.length; j++) {
+              lineLineIntersect(state.lines[i], state.lines[j]).forEach(addUnique);
+            }
+            for (let j = 0; j < state.circles.length; j++) {
+              lineCircleIntersect(state.lines[i], state.circles[j]).forEach(addUnique);
+            }
+          }
+          for (let i = 0; i < state.circles.length; i++) {
+            for (let j = i + 1; j < state.circles.length; j++) {
+              circleCircleIntersect(state.circles[i], state.circles[j]).forEach(addUnique);
+            }
+          }
+          state.allPoints = pts;
+        }
+
+        function findSnap(pos) {
+          let best = null, bestD = 26;
+          for (const p of state.allPoints) {
+            const d = Math.hypot(p.x - pos.x, p.y - pos.y);
+            if (d < bestD) { bestD = d; best = p; }
+          }
+          return best;
+        }
+
+        function drawInfiniteLine(p1, p2, color, width = 2, dash = []) {
+          const dx = p2.x - p1.x, dy = p2.y - p1.y;
+          const len = Math.hypot(dx, dy);
+          if (len < 1) return;
+          const ux = dx / len, uy = dy / len;
+          const ext = Math.max(w, h) * 1.5;
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.setLineDash(dash);
+          ctx.beginPath();
+          ctx.moveTo(p1.x - ux * ext, p1.y - uy * ext);
+          ctx.lineTo(p1.x + ux * ext, p1.y + uy * ext);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        function render() {
+          ctx.clearRect(0, 0, w, h);
+          // Subtle grid
+          ctx.strokeStyle = 'rgba(148,163,184,0.06)';
+          ctx.lineWidth = 1;
+          for (let x = 0; x < w; x += 30) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+          for (let y = 0; y < h; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+          // Lines
+          for (const l of state.lines) {
+            drawInfiniteLine(l.p1, l.p2, l.given ? '#94a3b8' : '#38bdf8', l.given ? 2.5 : 2);
+          }
+          // Circles
+          for (const c of state.circles) {
+            ctx.beginPath();
+            ctx.arc(c.c.x, c.c.y, c.r, 0, Math.PI * 2);
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+
+          // Preview
+          if (dragStart && dragCur) {
+            const target = hoverSnap || dragCur;
+            if (tool === 'line') {
+              drawInfiniteLine(dragStart, target, 'rgba(251,191,36,0.85)', 2, [6, 5]);
+            } else {
+              const r = Math.hypot(target.x - dragStart.x, target.y - dragStart.y);
+              if (r > 2) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(dragStart.x, dragStart.y, r, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(251,191,36,0.85)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([6, 5]);
+                ctx.stroke();
+                ctx.restore();
+              }
+            }
+          }
+
+          // Points
+          for (const p of state.allPoints) {
+            const isGiven = !!p.label;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, isGiven ? 6 : 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = isGiven ? '#fbbf24' : '#34d399';
+            ctx.fill();
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            if (p.label) {
+              ctx.fillStyle = '#f8fafc';
+              ctx.font = 'bold 14px sans-serif';
+              ctx.fillText(p.label, p.x + 8, p.y - 8);
+            }
+          }
+
+          // Snap ring
+          if (hoverSnap) {
+            ctx.beginPath();
+            ctx.arc(hoverSnap.x, hoverSnap.y, 13, 0, Math.PI * 2);
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+        }
+
+        function updateTabs() {
+          const tabs = container.querySelector('#eu-tabs');
+          tabs.innerHTML = levels.map((lv, i) => {
+            const cls = ['chip', i === lvlIdx ? 'selected' : '', stats.euclidCleared.includes(lv.id) ? 'cleared' : ''].join(' ');
+            return `<button class="${cls}" data-i="${i}">${stats.euclidCleared.includes(lv.id) ? '✓ ' : ''}${lv.id}. ${lv.name}</button>`;
+          }).join('');
+          tabs.querySelectorAll('button').forEach(b => {
+            b.onclick = () => loadLevel(Number(b.dataset.i));
+          });
+        }
+
+        function updateStepText() {
+          container.querySelector('#eu-steps').textContent = `已用步数: ${state.history.length}`;
+          container.querySelector('#eu-par').textContent = `目标步数: ${levels[lvlIdx].par}`;
+        }
+
+        function loadLevel(idx) {
+          lvlIdx = idx;
+          solved = false;
+          const lv = levels[lvlIdx];
+          const init = lv.init(w, h);
+          state = { points: init.points, lines: init.lines, circles: init.circles, allPoints: [], history: [] };
+          computeAllPoints();
+          container.querySelector('#eu-desc').textContent = lv.desc;
+          updateTabs();
+          updateStepText();
+          render();
+        }
+
+        function resize() {
+          const rect = wrap.getBoundingClientRect();
+          const res = setupHiDPICanvas(canvas, rect.width, rect.height);
+          ctx = res.ctx; w = res.w; h = res.h;
+          loadLevel(lvlIdx);
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+          canvas.setPointerCapture(e.pointerId);
+          const pos = getCanvasPos(canvas, e);
+          const snap = findSnap(pos);
+          if (!snap) {
+            showToast('请从已有的点或交点开始拖动');
+            return;
+          }
+          dragStart = snap;
+          dragCur = pos;
+          hoverSnap = snap;
+          render();
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+          const pos = getCanvasPos(canvas, e);
+          hoverSnap = findSnap(pos);
+          if (dragStart) dragCur = pos;
+          render();
+        });
+
+        canvas.addEventListener('pointerup', (e) => {
+          if (!dragStart) return;
+          const pos = getCanvasPos(canvas, e);
+          const endSnap = findSnap(pos);
+          if (endSnap && Math.hypot(endSnap.x - dragStart.x, endSnap.y - dragStart.y) > 4) {
+            if (tool === 'line') {
+              state.lines.push({ p1: dragStart, p2: endSnap });
+              state.history.push('line');
+            } else {
+              const r = Math.hypot(endSnap.x - dragStart.x, endSnap.y - dragStart.y);
+              state.circles.push({ c: dragStart, r });
+              state.history.push('circle');
+            }
+            playTone(480, 0.06);
+            computeAllPoints();
+            updateStepText();
+            if (!solved && levels[lvlIdx].check(state)) {
+              solved = true;
+              playWinSound();
+              const id = levels[lvlIdx].id;
+              if (!stats.euclidCleared.includes(id)) {
+                stats.euclidCleared.push(id);
+                saveStats();
+                updateTabs();
+              }
+              showToast(`🎉 构造成功！共 ${state.history.length} 步`, 2800);
+            }
+          }
+          dragStart = null; dragCur = null; hoverSnap = null;
+          render();
+        });
+
+        const setTool = (t) => {
+          tool = t;
+          container.querySelector('#eu-tool-circle').classList.toggle('active-tool', t === 'circle');
+          container.querySelector('#eu-tool-line').classList.toggle('active-tool', t === 'line');
+        };
+        container.querySelector('#eu-tool-circle').onclick = () => setTool('circle');
+        container.querySelector('#eu-tool-line').onclick = () => setTool('line');
+        container.querySelector('#eu-undo').onclick = () => {
+          const last = state.history.pop();
+          if (last === 'line') state.lines.pop();
+          if (last === 'circle') state.circles.pop();
+          computeAllPoints();
+          updateStepText();
+          render();
+        };
+        container.querySelector('#eu-clear').onclick = () => loadLevel(lvlIdx);
+        container.querySelector('#eu-hint').onclick = () => showToast(levels[lvlIdx].hint, 4000);
+
+        window.addEventListener('resize', resize);
+        resize();
+        cleanup = () => window.removeEventListener('resize', resize);
+      },
+      unmount() { cleanup(); }
+    };
+  })();
+
+  /* =========================================================================
+     4. GAME 2: 光路反射解谜 (OPTICS LAB - POLYGON + ELLIPSE FOCAL)
+     ========================================================================= */
+  const GameOptics = (() => {
+    // Normalized [0..1] level coordinates scaled to canvas
+    const levels = [
+      {
+        id: 1, name: '单面镜反射', minBounces: 1, maxBounces: 5,
+        desc: '拖动画面瞄准，让激光经上方镜面反射，绕过中间挡板击中绿色目标。',
+        emitter: { x: 0.18, y: 0.72 }, target: { x: 0.82, y: 0.72 }, initAngle: -35,
+        walls: [
+          { x1: 0.05, y1: 0.12, x2: 0.95, y2: 0.12, type: 'mirror' },
+          { x1: 0.5, y1: 0.45, x2: 0.5, y2: 0.92, type: 'absorb' }
+        ]
+      },
+      {
+        id: 2, name: '台球室双反射', minBounces: 2, maxBounces: 6,
+        desc: '要求至少经过 2 次镜面反射击中目标！',
+        emitter: { x: 0.16, y: 0.75 }, target: { x: 0.84, y: 0.25 }, initAngle: -60,
+        walls: [
+          { x1: 0.06, y1: 0.08, x2: 0.94, y2: 0.08, type: 'mirror' },
+          { x1: 0.94, y1: 0.08, x2: 0.94, y2: 0.92, type: 'mirror' },
+          { x1: 0.94, y1: 0.92, x2: 0.06, y2: 0.92, type: 'mirror' },
+          { x1: 0.06, y1: 0.92, x2: 0.06, y2: 0.08, type: 'mirror' },
+          { x1: 0.48, y1: 0.3, x2: 0.48, y2: 0.72, type: 'absorb' }
+        ]
+      },
+      {
+        id: 3, name: '斜镜折射室', minBounces: 2, maxBounces: 6,
+        desc: '利用两面倾斜反射镜绕过障碍墙。',
+        emitter: { x: 0.15, y: 0.8 }, target: { x: 0.85, y: 0.8 }, initAngle: -75,
+        walls: [
+          { x1: 0.06, y1: 0.35, x2: 0.42, y2: 0.08, type: 'mirror' },
+          { x1: 0.58, y1: 0.08, x2: 0.94, y2: 0.35, type: 'mirror' },
+          { x1: 0.5, y1: 0.42, x2: 0.5, y2: 0.92, type: 'absorb' }
+        ]
+      },
+      {
+        id: 4, name: '椭圆焦点奇迹 I', minBounces: 1, maxBounces: 4,
+        desc: '光源在椭圆左焦点 F1，目标在右焦点 F2。经椭圆壁反射的光线必过另一焦点！避开右侧吸收板。',
+        ellipse: { cx: 0.5, cy: 0.5, rx: 0.42, ry: 0.34 },
+        useFoci: true, initAngle: -120,
+        walls: [
+          { x1: 0.5, y1: 0.42, x2: 0.5, y2: 0.58, type: 'absorb' },
+          { x1: 0.38, y1: 0.18, x2: 0.62, y2: 0.18, type: 'absorb' }
+        ]
+      },
+      {
+        id: 5, name: '椭圆障碍绕行', minBounces: 1, maxBounces: 4,
+        desc: '同样利用椭圆焦点反射性质，但上下各有挡板，找准空隙反射至 F2！',
+        ellipse: { cx: 0.5, cy: 0.5, rx: 0.43, ry: 0.36 },
+        useFoci: true, initAngle: 140,
+        walls: [
+          { x1: 0.5, y1: 0.34, x2: 0.5, y2: 0.66, type: 'absorb' },
+          { x1: 0.25, y1: 0.22, x2: 0.75, y2: 0.22, type: 'absorb' },
+          { x1: 0.25, y1: 0.78, x2: 0.75, y2: 0.78, type: 'absorb' }
+        ]
+      },
+      {
+        id: 6, name: '迷宫多反射', minBounces: 3, maxBounces: 8,
+        desc: '综合挑战：至少经过 3 次反射命中右下角目标！',
+        emitter: { x: 0.14, y: 0.22 }, target: { x: 0.84, y: 0.82 }, initAngle: 25,
+        walls: [
+          { x1: 0.06, y1: 0.08, x2: 0.94, y2: 0.08, type: 'mirror' },
+          { x1: 0.94, y1: 0.08, x2: 0.94, y2: 0.92, type: 'mirror' },
+          { x1: 0.94, y1: 0.92, x2: 0.06, y2: 0.92, type: 'mirror' },
+          { x1: 0.06, y1: 0.92, x2: 0.06, y2: 0.08, type: 'mirror' },
+          { x1: 0.06, y1: 0.48, x2: 0.62, y2: 0.48, type: 'absorb' },
+          { x1: 0.42, y1: 0.68, x2: 0.94, y2: 0.68, type: 'absorb' }
+        ]
+      }
+    ];
+
+    function raySegment(ox, oy, dx, dy, x1, y1, x2, y2) {
+      const sx = x2 - x1, sy = y2 - y1;
+      const denom = dx * sy - dy * sx;
+      if (Math.abs(denom) < 1e-8) return null;
+      const t = ((x1 - ox) * sy - (y1 - oy) * sx) / denom;
+      const u = ((x1 - ox) * dy - (y1 - oy) * dx) / denom;
+      if (t > 1e-3 && u >= -1e-4 && u <= 1 + 1e-4) {
+        const len = Math.hypot(sx, sy);
+        let nx = -sy / len, ny = sx / len;
+        if (dx * nx + dy * ny > 0) { nx = -nx; ny = -ny; }
+        return { t, x: ox + t * dx, y: oy + t * dy, nx, ny };
+      }
+      return null;
+    }
+
+    function rayEllipse(ox, oy, dx, dy, cx, cy, rx, ry) {
+      const px = ox - cx, py = oy - cy;
+      const A = (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry);
+      const B = 2 * ((px * dx) / (rx * rx) + (py * dy) / (ry * ry));
+      const C = (px * px) / (rx * rx) + (py * py) / (ry * ry) - 1;
+      const disc = B * B - 4 * A * C;
+      if (disc < 0) return null;
+      const s = Math.sqrt(disc);
+      const t1 = (-B - s) / (2 * A);
+      const t2 = (-B + s) / (2 * A);
+      const t = t1 > 1e-3 ? t1 : (t2 > 1e-3 ? t2 : -1);
+      if (t <= 0) return null;
+      const x = ox + t * dx, y = oy + t * dy;
+      let nx = (x - cx) / (rx * rx), ny = (y - cy) / (ry * ry);
+      const nl = Math.hypot(nx, ny);
+      nx /= nl; ny /= nl;
+      if (dx * nx + dy * ny > 0) { nx = -nx; ny = -ny; }
+      return { t, x, y, nx, ny };
+    }
+
+    function rayCircleDist(ox, oy, dx, dy, tx, ty, r) {
+      const fx = tx - ox, fy = ty - oy;
+      const proj = fx * dx + fy * dy;
+      if (proj < 0) return null;
+      const perpSq = fx * fx + fy * fy - proj * proj;
+      if (perpSq <= r * r) {
+        const t = proj - Math.sqrt(Math.max(0, r * r - perpSq));
+        if (t > 1e-3) return { t, x: ox + t * dx, y: oy + t * dy };
+      }
+      return null;
+    }
+
+    let cleanup = () => {};
+
+    return {
+      mount(container) {
+        let lvlIdx = 0, angleDeg = -35, dragging = false, solved = false;
+        let canvas, ctx, w = 340, h = 340;
+
+        container.innerHTML = `
+          <div class="panel">
+            <div class="pill-tabs" id="op-tabs"></div>
+            <p id="op-desc" style="margin:8px 0 0;font-size:13px;color:var(--muted);line-height:1.45;"></p>
+          </div>
+          <div class="canvas-wrap" id="op-wrap" style="height:340px;">
+            <canvas id="op-canvas"></canvas>
+          </div>
+          <div class="panel" style="margin-top:12px;">
+            <div class="row">
+              <span id="op-angle" style="font-size:15px;font-weight:700;color:var(--cyan);">角度: -35.0°</span>
+              <div style="display:flex;gap:8px;">
+                <button class="btn sm" id="op-m1">-2°</button>
+                <button class="btn sm" id="op-m05">-0.5°</button>
+                <button class="btn sm" id="op-p05">+0.5°</button>
+                <button class="btn sm" id="op-p1">+2°</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        canvas = container.querySelector('#op-canvas');
+        const wrap = container.querySelector('#op-wrap');
+
+        function getGeom() {
+          const lv = levels[lvlIdx];
+          let emitter, target, ellipse = null;
+          if (lv.ellipse) {
+            ellipse = {
+              cx: lv.ellipse.cx * w, cy: lv.ellipse.cy * h,
+              rx: lv.ellipse.rx * w, ry: lv.ellipse.ry * h
+            };
+            const c = Math.sqrt(Math.max(0, ellipse.rx * ellipse.rx - ellipse.ry * ellipse.ry));
+            emitter = { x: ellipse.cx - c, y: ellipse.cy };
+            target = { x: ellipse.cx + c, y: ellipse.cy };
+          } else {
+            emitter = { x: lv.emitter.x * w, y: lv.emitter.y * h };
+            target = { x: lv.target.x * w, y: lv.target.y * h };
+          }
+          const walls = (lv.walls || []).map(wl => ({
+            x1: wl.x1 * w, y1: wl.y1 * h, x2: wl.x2 * w, y2: wl.y2 * h, type: wl.type
+          }));
+          return { emitter, target, ellipse, walls, lv };
+        }
+
+        function render() {
+          const { emitter, target, ellipse, walls, lv } = getGeom();
+          ctx.clearRect(0, 0, w, h);
+
+          // Ellipse boundary
+          if (ellipse) {
+            ctx.beginPath();
+            ctx.ellipse(ellipse.cx, ellipse.cy, ellipse.rx, ellipse.ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(56,189,248,0.04)';
+            ctx.fill();
+            ctx.fillStyle = 'rgba(148,163,184,0.8)';
+            ctx.font = 'bold 12px sans-serif';
+            ctx.fillText('F₁', emitter.x - 16, emitter.y + 22);
+            ctx.fillText('F₂', target.x + 6, target.y + 22);
+          }
+
+          // Walls
+          for (const wl of walls) {
+            ctx.beginPath();
+            ctx.moveTo(wl.x1, wl.y1);
+            ctx.lineTo(wl.x2, wl.y2);
+            ctx.strokeStyle = wl.type === 'mirror' ? '#38bdf8' : '#fb7185';
+            ctx.lineWidth = wl.type === 'mirror' ? 4 : 5;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          }
+
+          // Trace ray
+          let ox = emitter.x, oy = emitter.y;
+          const rad = (angleDeg * Math.PI) / 180;
+          let dx = Math.cos(rad), dy = Math.sin(rad);
+          const pts = [{ x: ox, y: oy }];
+          let bounces = 0, hitTarget = false;
+
+          for (let step = 0; step <= lv.maxBounces; step++) {
+            let best = null;
+            // Check target
+            const hitT = rayCircleDist(ox, oy, dx, dy, target.x, target.y, 14);
+            if (hitT) best = { ...hitT, kind: 'target' };
+            // Check walls
+            for (const wl of walls) {
+              const hit = raySegment(ox, oy, dx, dy, wl.x1, wl.y1, wl.x2, wl.y2);
+              if (hit && (!best || hit.t < best.t)) best = { ...hit, kind: wl.type };
+            }
+            // Check ellipse
+            if (ellipse) {
+              const hitE = rayEllipse(ox, oy, dx, dy, ellipse.cx, ellipse.cy, ellipse.rx, ellipse.ry);
+              if (hitE && (!best || hitE.t < best.t)) best = { ...hitE, kind: 'mirror' };
+            }
+
+            if (!best) {
+              pts.push({ x: ox + dx * 1000, y: oy + dy * 1000 });
+              break;
+            }
+            pts.push({ x: best.x, y: best.y });
+            if (best.kind === 'target') {
+              if (bounces >= lv.minBounces) hitTarget = true;
+              break;
+            }
+            if (best.kind === 'absorb') break;
+            if (best.kind === 'mirror') {
+              bounces++;
+              const dot = dx * best.nx + dy * best.ny;
+              dx = dx - 2 * dot * best.nx;
+              dy = dy - 2 * dot * best.ny;
+              ox = best.x; oy = best.y;
+            }
+          }
+
+          // Draw Laser
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+          ctx.strokeStyle = hitTarget ? '#34d399' : '#fbbf24';
+          ctx.lineWidth = 2.5;
+          ctx.shadowColor = hitTarget ? '#34d399' : '#fbbf24';
+          ctx.shadowBlur = 10;
+          ctx.stroke();
+          ctx.restore();
+
+          // Reflection dots
+          for (let i = 1; i < pts.length - 1; i++) {
+            ctx.beginPath();
+            ctx.arc(pts[i].x, pts[i].y, 4, 0, Math.PI * 2);
+            ctx.fillStyle = '#fff';
+            ctx.fill();
+          }
+
+          // Emitter & Target
+          ctx.beginPath();
+          ctx.arc(emitter.x, emitter.y, 10, 0, Math.PI * 2);
+          ctx.fillStyle = '#fbbf24';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(target.x, target.y, 13, 0, Math.PI * 2);
+          ctx.fillStyle = hitTarget ? '#34d399' : 'rgba(52,211,153,0.22)';
+          ctx.fill();
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          container.querySelector('#op-angle').textContent = `角度: ${angleDeg.toFixed(1)}° · 反射: ${bounces}次`;
+
+          if (hitTarget && !solved) {
+            solved = true;
+            playWinSound();
+            if (!stats.opticsCleared.includes(lv.id)) {
+              stats.opticsCleared.push(lv.id);
+              saveStats();
+              updateTabs();
+            }
+            showToast(`🎯 命中目标！经过 ${bounces} 次反射`, 2600);
+          }
+        }
+
+        function updateTabs() {
+          const tabs = container.querySelector('#op-tabs');
+          tabs.innerHTML = levels.map((lv, i) => {
+            const cls = ['chip', i === lvlIdx ? 'selected' : '', stats.opticsCleared.includes(lv.id) ? 'cleared' : ''].join(' ');
+            return `<button class="${cls}" data-i="${i}">${stats.opticsCleared.includes(lv.id) ? '✓ ' : ''}${lv.id}. ${lv.name}</button>`;
+          }).join('');
+          tabs.querySelectorAll('button').forEach(b => b.onclick = () => loadLevel(Number(b.dataset.i)));
+        }
+
+        function loadLevel(idx) {
+          lvlIdx = idx;
+          solved = false;
+          angleDeg = levels[idx].initAngle;
+          container.querySelector('#op-desc').textContent = levels[idx].desc;
+          updateTabs();
+          render();
+        }
+
+        function aimAt(e) {
+          const pos = getCanvasPos(canvas, e);
+          const { emitter } = getGeom();
+          angleDeg = (Math.atan2(pos.y - emitter.y, pos.x - emitter.x) * 180) / Math.PI;
+          render();
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+          canvas.setPointerCapture(e.pointerId);
+          dragging = true;
+          aimAt(e);
+        });
+        canvas.addEventListener('pointermove', (e) => { if (dragging) aimAt(e); });
+        canvas.addEventListener('pointerup', () => { dragging = false; });
+
+        container.querySelector('#op-m1').onclick = () => { angleDeg -= 2; render(); };
+        container.querySelector('#op-m05').onclick = () => { angleDeg -= 0.5; render(); };
+        container.querySelector('#op-p05').onclick = () => { angleDeg += 0.5; render(); };
+        container.querySelector('#op-p1').onclick = () => { angleDeg += 2; render(); };
+
+        function resize() {
+          const rect = wrap.getBoundingClientRect();
+          const res = setupHiDPICanvas(canvas, rect.width, rect.height);
+          ctx = res.ctx; w = res.w; h = res.h;
+          render();
+        }
+        window.addEventListener('resize', resize);
+        loadLevel(0);
+        resize();
+        cleanup = () => window.removeEventListener('resize', resize);
+      },
+      unmount() { cleanup(); }
+    };
+  })();
+
+  /* =========================================================================
+     5. GAME 3: 平面图解结 (PLANARITY)
+     ========================================================================= */
+  const GamePlanarity = (() => {
+    function ccw(A, B, C) {
+      return (C.y - A.y) * (B.x - A.x) > (B.y - A.y) * (C.x - A.x);
+    }
+    function segmentsIntersect(A, B, C, D) {
+      return ccw(A, C, D) !== ccw(B, C, D) && ccw(A, B, C) !== ccw(A, B, D);
+    }
+
+    // Generate guaranteed planar graph by triangulating a convex polygon, then shuffling nodes on a circle
+    function generatePlanar(n, w, h) {
+      const edges = [];
+      const addEdge = (u, v) => {
+        if (u === v) return;
+        const a = Math.min(u, v), b = Math.max(u, v);
+        if (!edges.some(e => e[0] === a && e[1] === b)) edges.push([a, b]);
+      };
+      // Outer cycle
+      for (let i = 0; i < n; i++) addEdge(i, (i + 1) % n);
+      // Random non-crossing triangulation of polygon [0..n-1]
+      function triangulate(verts) {
+        if (verts.length <= 3) return;
+        const i = Math.floor(Math.random() * verts.length);
+        const prev = verts[(i - 1 + verts.length) % verts.length];
+        const next = verts[(i + 1) % verts.length];
+        addEdge(prev, next);
+        const rest = verts.filter((_, idx) => idx !== i);
+        triangulate(rest);
+      }
+      triangulate(Array.from({ length: n }, (_, i) => i));
+
+      // Place vertices in shuffled order on a circle
+      const order = Array.from({ length: n }, (_, i) => i);
+      for (let i = n - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.38;
+      const nodes = new Array(n);
+      order.forEach((id, idx) => {
+        const ang = (idx / n) * Math.PI * 2 - Math.PI / 2;
+        nodes[id] = { x: cx + r * Math.cos(ang), y: cy + r * Math.sin(ang) };
+      });
+      return { nodes, edges };
+    }
+
+    let cleanup = () => {};
+
+    return {
+      mount(container) {
+        let level = stats.planarityMax || 1;
+        let graph = { nodes: [], edges: [] };
+        let dragNode = -1, solved = false;
+        let canvas, ctx, w = 340, h = 380;
+
+        container.innerHTML = `
+          <div class="panel">
+            <div class="row">
+              <span id="pl-lvl" style="font-weight:700;color:var(--cyan);">第 1 关 (6 节点)</span>
+              <span id="pl-cross" style="font-weight:700;color:var(--rose);">交叉数: 0</span>
+            </div>
+            <p style="margin:6px 0 0;font-size:13px;color:var(--muted);">拖动节点，让所有连线都不再相交（全部变为绿色）！</p>
+          </div>
+          <div class="canvas-wrap" id="pl-wrap" style="height:380px;">
+            <canvas id="pl-canvas"></canvas>
+          </div>
+          <div class="panel" style="margin-top:12px;">
+            <div class="row">
+              <button class="btn sm" id="pl-prev">上一关</button>
+              <button class="btn sm" id="pl-regen">重新打乱</button>
+              <button class="btn sm primary" id="pl-next">下一关</button>
+            </div>
+          </div>
+        `;
+
+        canvas = container.querySelector('#pl-canvas');
+        const wrap = container.querySelector('#pl-wrap');
+
+        function countCrossings() {
+          const { nodes, edges } = graph;
+          const crossed = new Array(edges.length).fill(false);
+          let total = 0;
+          for (let i = 0; i < edges.length; i++) {
+            for (let j = i + 1; j < edges.length; j++) {
+              const [a, b] = edges[i], [c, d] = edges[j];
+              if (a === c || a === d || b === c || b === d) continue;
+              if (segmentsIntersect(nodes[a], nodes[b], nodes[c], nodes[d])) {
+                crossed[i] = crossed[j] = true;
+                total++;
+              }
+            }
+          }
+          return { total, crossed };
+        }
+
+        function render() {
+          ctx.clearRect(0, 0, w, h);
+          const { nodes, edges } = graph;
+          const { total, crossed } = countCrossings();
+
+          edges.forEach(([u, v], idx) => {
+            ctx.beginPath();
+            ctx.moveTo(nodes[u].x, nodes[u].y);
+            ctx.lineTo(nodes[v].x, nodes[v].y);
+            ctx.strokeStyle = crossed[idx] ? 'rgba(251,113,133,0.75)' : 'rgba(52,211,153,0.85)';
+            ctx.lineWidth = crossed[idx] ? 2.2 : 2.5;
+            ctx.stroke();
+          });
+
+          nodes.forEach((p, idx) => {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, idx === dragNode ? 13 : 10, 0, Math.PI * 2);
+            ctx.fillStyle = idx === dragNode ? '#fbbf24' : '#38bdf8';
+            ctx.fill();
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          });
+
+          const cEl = container.querySelector('#pl-cross');
+          cEl.textContent = `交叉数: ${total}`;
+          cEl.style.color = total === 0 ? 'var(--emerald)' : 'var(--rose)';
+
+          if (total === 0 && !solved && nodes.length > 0) {
+            solved = true;
+            playWinSound();
+            if (level >= stats.planarityMax) {
+              stats.planarityMax = level + 1;
+              saveStats();
+            }
+            showToast(`✨ 第 ${level} 关解结成功！点击「下一关」继续`, 2600);
+          }
+        }
+
+        function startLevel(lv) {
+          level = Math.max(1, lv);
+          solved = false;
+          const n = Math.min(20, 5 + level);
+          container.querySelector('#pl-lvl').textContent = `第 ${level} 关 (${n} 节点)`;
+          // Ensure at least 1 crossing initially
+          let tries = 0;
+          do {
+            graph = generatePlanar(n, w, h);
+            tries++;
+          } while (countCrossings().total === 0 && tries < 10);
+          render();
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+          canvas.setPointerCapture(e.pointerId);
+          const pos = getCanvasPos(canvas, e);
+          let best = -1, bestD = 26;
+          graph.nodes.forEach((p, idx) => {
+            const d = Math.hypot(p.x - pos.x, p.y - pos.y);
+            if (d < bestD) { bestD = d; best = idx; }
+          });
+          dragNode = best;
+          if (dragNode >= 0) playTone(420, 0.04);
+          render();
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+          if (dragNode < 0) return;
+          const pos = getCanvasPos(canvas, e);
+          graph.nodes[dragNode].x = Math.max(16, Math.min(w - 16, pos.x));
+          graph.nodes[dragNode].y = Math.max(16, Math.min(h - 16, pos.y));
+          render();
+        });
+
+        canvas.addEventListener('pointerup', () => { dragNode = -1; render(); });
+
+        container.querySelector('#pl-prev').onclick = () => startLevel(level - 1);
+        container.querySelector('#pl-next').onclick = () => startLevel(level + 1);
+        container.querySelector('#pl-regen').onclick = () => startLevel(level);
+
+        function resize() {
+          const rect = wrap.getBoundingClientRect();
+          const res = setupHiDPICanvas(canvas, rect.width, rect.height);
+          ctx = res.ctx; w = res.w; h = res.h;
+          startLevel(level);
+        }
+        window.addEventListener('resize', resize);
+        resize();
+        cleanup = () => window.removeEventListener('resize', resize);
+      },
+      unmount() { cleanup(); }
+    };
+  })();
+
+  /* =========================================================================
+     6. GAME 4: 函数图像盲猜 (FUNC WORDLE)
+     ========================================================================= */
+  const GameFuncWordle = (() => {
+    const BASES = [
+      { id: 'x2', label: 'x²', fn: x => x * x },
+      { id: 'x3', label: 'x³/4', fn: x => (x * x * x) / 4 },
+      { id: 'sin', label: 'sin(x)', fn: x => Math.sin(x) },
+      { id: 'cos', label: 'cos(x)', fn: x => Math.cos(x) },
+      { id: 'abs', label: '|x|', fn: x => Math.abs(x) },
+      { id: 'inv', label: '1/x', fn: x => Math.abs(x) < 0.05 ? NaN : 1 / x },
+      { id: 'exp', label: 'e^(x/2)', fn: x => Math.exp(x / 2) },
+      { id: 'ln', label: 'ln|x|', fn: x => Math.abs(x) < 0.05 ? NaN : Math.log(Math.abs(x)) }
+    ];
+    const AS = [-2, -1, 1, 2];
+    const CS = [-2, -1, 0, 1, 2];
+    const DS = [-2, -1, 0, 1, 2];
+
+    function evalF(p, x) {
+      const b = BASES.find(k => k.id === p.base);
+      return p.a * b.fn(x + p.c) + p.d;
+    }
+
+    function formatFormula(p) {
+      const b = BASES.find(k => k.id === p.base).label;
+      const inner = p.c === 0 ? 'x' : (p.c > 0 ? `(x + ${p.c})` : `(x - ${Math.abs(p.c)})`);
+      let core = b.replace('x', inner);
+      if (p.base === 'x2' && p.c !== 0) core = `${inner}²`;
+      if (p.base === 'x3' && p.c !== 0) core = `${inner}³/4`;
+      const aStr = p.a === 1 ? '' : (p.a === -1 ? '-' : `${p.a}·`);
+      const dStr = p.d === 0 ? '' : (p.d > 0 ? ` + ${p.d}` : ` - ${Math.abs(p.d)}`);
+      return `f(x) = ${aStr}${core}${dStr}`;
+    }
+
+    function calcFit(target, guess) {
+      let sum = 0, cnt = 0;
+      for (let x = -5; x <= 5; x += 0.25) {
+        const y1 = evalF(target, x), y2 = evalF(guess, x);
+        if (isFinite(y1) && isFinite(y2) && Math.abs(y1) < 8 && Math.abs(y2) < 8) {
+          sum += Math.abs(y1 - y2);
+          cnt++;
+        }
+      }
+      if (!cnt) return 0;
+      const mae = sum / cnt;
+      return Math.max(0, Math.round(100 * Math.exp(-mae * 0.45)));
+    }
+
+    let cleanup = () => {};
+
+    return {
+      mount(container) {
+        let mode = 'random';
+        let target = { a: 1, base: 'sin', c: 0, d: 0 };
+        let cur = { a: 1, base: 'x2', c: 0, d: 0 };
+        let guesses = [], gameOver = false;
+        let canvas, ctx, w = 340, h = 250;
+
+        container.innerHTML = `
+          <div class="panel">
+            <div class="row">
+              <div style="display:flex;gap:6px;">
+                <button class="chip selected" id="fw-mode-rand">无尽随机</button>
+                <button class="chip" id="fw-mode-daily">每日挑战</button>
+              </div>
+              <span id="fw-streak" style="font-size:13px;color:var(--emerald);font-weight:700;">连胜: ${stats.funcStreak}</span>
+            </div>
+          </div>
+          <div class="canvas-wrap" id="fw-wrap" style="height:250px;">
+            <canvas id="fw-canvas"></canvas>
+          </div>
+          <div class="panel" style="margin-top:10px;">
+            <div class="formula-display" id="fw-formula"></div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">系数 a:</div>
+            <div class="pill-tabs" id="fw-a" style="margin-bottom:8px;"></div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">基础函数:</div>
+            <div class="pill-tabs" id="fw-base" style="margin-bottom:8px;"></div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">水平平移 c (x + c):</div>
+            <div class="pill-tabs" id="fw-c" style="margin-bottom:8px;"></div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">垂直平移 d (+ d):</div>
+            <div class="pill-tabs" id="fw-d" style="margin-bottom:10px;"></div>
+            <div class="row">
+              <button class="btn primary" id="fw-submit" style="flex:1;">提交猜测 (0/6)</button>
+              <button class="btn" id="fw-new">换一题</button>
+            </div>
+            <div id="fw-history" style="margin-top:10px;"></div>
+          </div>
+        `;
+
+        canvas = container.querySelector('#fw-canvas');
+        const wrap = container.querySelector('#fw-wrap');
+
+        function pickTarget() {
+          const rng = mode === 'daily' ? mulberry32(dateSeed() + 77) : Math.random;
+          target = {
+            a: AS[Math.floor(rng() * AS.length)],
+            base: BASES[Math.floor(rng() * BASES.length)].id,
+            c: CS[Math.floor(rng() * CS.length)],
+            d: DS[Math.floor(rng() * DS.length)]
+          };
+          guesses = [];
+          gameOver = false;
+          renderHistory();
+          renderPlot();
+          updateSubmitBtn();
+        }
+
+        function drawCurve(params, color, width = 2.5, dash = []) {
+          const range = 6;
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.setLineDash(dash);
+          ctx.beginPath();
+          let penDown = false, prevY = 0;
+          for (let px = 0; px <= w; px += 1.5) {
+            const x = ((px / w) * 2 - 1) * range;
+            const y = evalF(params, x);
+            if (!isFinite(y) || Math.abs(y) > range * 2.5) { penDown = false; continue; }
+            const py = (0.5 - y / (range * 2)) * h;
+            if (penDown && Math.abs(py - prevY) < h * 0.65) {
+              ctx.lineTo(px, py);
+            } else {
+              ctx.moveTo(px, py);
+              penDown = true;
+            }
+            prevY = py;
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        function renderPlot() {
+          ctx.clearRect(0, 0, w, h);
+          const range = 6;
+          // Grid
+          ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+          ctx.lineWidth = 1;
+          for (let i = -range; i <= range; i++) {
+            const x = ((i + range) / (range * 2)) * w;
+            const y = ((range - i) / (range * 2)) * h;
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+          }
+          // Axes
+          ctx.strokeStyle = 'rgba(148,163,184,0.5)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h); ctx.stroke();
+
+          // Target curve (cyan glow)
+          drawCurve(target, '#38bdf8', 3);
+          // Latest guess (amber dashed)
+          if (guesses.length > 0) {
+            drawCurve(guesses[guesses.length - 1].p, '#fbbf24', 2, [6, 4]);
+          }
+        }
+
+        function renderChips() {
+          container.querySelector('#fw-formula').textContent = formatFormula(cur);
+          const build = (id, items, key, getLabel) => {
+            const el = container.querySelector(id);
+            el.innerHTML = items.map(v => `<button class="chip ${cur[key] === v ? 'selected' : ''}" data-v="${v}">${getLabel(v)}</button>`).join('');
+            el.querySelectorAll('button').forEach(b => {
+              b.onclick = () => {
+                cur[key] = typeof items[0] === 'number' ? Number(b.dataset.v) : b.dataset.v;
+                renderChips();
+              };
+            });
+          };
+          build('#fw-a', AS, 'a', v => v > 0 ? `+${v}` : `${v}`);
+          build('#fw-base', BASES.map(b => b.id), 'base', v => BASES.find(b => b.id === v).label);
+          build('#fw-c', CS, 'c', v => v > 0 ? `+${v}` : `${v}`);
+          build('#fw-d', DS, 'd', v => v > 0 ? `+${v}` : `${v}`);
+        }
+
+        function updateSubmitBtn() {
+          const btn = container.querySelector('#fw-submit');
+          btn.textContent = gameOver ? '本局已结束' : `提交猜测 (${guesses.length}/6)`;
+          btn.disabled = gameOver;
+        }
+
+        function renderHistory() {
+          const el = container.querySelector('#fw-history');
+          el.innerHTML = guesses.map(g => {
+            const clsA = g.p.a === target.a ? 'g-exact' : (Math.abs(g.p.a) === Math.abs(target.a) ? 'g-close' : 'g-wrong');
+            const clsB = g.p.base === target.base ? 'g-exact' : 'g-wrong';
+            const clsC = g.p.c === target.c ? 'g-exact' : (Math.abs(g.p.c - target.c) <= 1 ? 'g-close' : 'g-wrong');
+            const clsD = g.p.d === target.d ? 'g-exact' : (Math.abs(g.p.d - target.d) <= 1 ? 'g-close' : 'g-wrong');
+            const bLbl = BASES.find(b => b.id === g.p.base).label;
+            return `<div class="guess-row">
+              <div class="guess-cell ${clsA}">a=${g.p.a}</div>
+              <div class="guess-cell ${clsB}">${bLbl}</div>
+              <div class="guess-cell ${clsC}">c=${g.p.c}</div>
+              <div class="guess-cell ${clsD}">d=${g.p.d}</div>
+              <div style="font-size:12px;text-align:right;color:var(--cyan);font-weight:700;">${g.fit}%</div>
+            </div>`;
+          }).join('');
+        }
+
+        container.querySelector('#fw-submit').onclick = () => {
+          if (gameOver) return;
+          const snap = { ...cur };
+          const fit = calcFit(target, snap);
+          guesses.push({ p: snap, fit });
+          renderHistory();
+          renderPlot();
+          if (snap.a === target.a && snap.base === target.base && snap.c === target.c && snap.d === target.d) {
+            gameOver = true;
+            stats.funcWins++;
+            stats.funcStreak++;
+            saveStats();
+            container.querySelector('#fw-streak').textContent = `连胜: ${stats.funcStreak}`;
+            playWinSound();
+            showToast('🎉 完全命中函数解析式！', 2800);
+          } else if (guesses.length >= 6) {
+            gameOver = true;
+            stats.funcStreak = 0;
+            saveStats();
+            container.querySelector('#fw-streak').textContent = `连胜: 0`;
+            playErrorSound();
+            showToast(`答案是: ${formatFormula(target)}`, 3800);
+          } else {
+            playTone(440, 0.06);
+          }
+          updateSubmitBtn();
+        };
+
+        container.querySelector('#fw-new').onclick = () => pickTarget();
+        container.querySelector('#fw-mode-rand').onclick = () => {
+          mode = 'random';
+          container.querySelector('#fw-mode-rand').classList.add('selected');
+          container.querySelector('#fw-mode-daily').classList.remove('selected');
+          pickTarget();
+        };
+        container.querySelector('#fw-mode-daily').onclick = () => {
+          mode = 'daily';
+          container.querySelector('#fw-mode-daily').classList.add('selected');
+          container.querySelector('#fw-mode-rand').classList.remove('selected');
+          pickTarget();
+        };
+
+        function resize() {
+          const rect = wrap.getBoundingClientRect();
+          const res = setupHiDPICanvas(canvas, rect.width, rect.height);
+          ctx = res.ctx; w = res.w; h = res.h;
+          renderPlot();
+        }
+        window.addEventListener('resize', resize);
+        renderChips();
+        pickTarget();
+        resize();
+        cleanup = () => window.removeEventListener('resize', resize);
+      },
+      unmount() { cleanup(); }
+    };
+  })();
+
+  /* =========================================================================
+     7. GAME 5: 质因数冲刺 (PRIME RUSH)
+     ========================================================================= */
+  const GamePrimeRush = (() => {
+    const PRIMES = [2, 3, 5, 7, 11, 13, 17, 19];
+    let cleanup = () => {};
+
+    return {
+      mount(container) {
+        let blocks = [], particles = [];
+        let score = 0, combo = 0, running = false, gameOver = false, paused = false;
+        let targetId = null, nextId = 1, lastTime = 0, spawnTimer = 0, rafId = 0;
+        let canvas, ctx, w = 340, h = 320;
+
+        container.innerHTML = `
+          <div class="panel">
+            <div class="row">
+              <span id="pr-score" style="font-weight:800;color:var(--cyan);">得分: 0</span>
+              <span id="pr-combo" style="font-weight:700;color:var(--amber);">连击: 0x</span>
+              <span id="pr-best" style="font-size:13px;color:var(--muted);">最高: ${stats.primeHigh}</span>
+            </div>
+          </div>
+          <div class="canvas-wrap" id="pr-wrap" style="height:310px;">
+            <canvas id="pr-canvas"></canvas>
+          </div>
+          <div class="prime-grid" id="pr-keys">
+            ${PRIMES.map(p => `<button class="prime-btn" data-p="${p}">${p}</button>`).join('')}
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <button class="btn primary" id="pr-start" style="flex:1;">开始游戏</button>
+            <button class="btn" id="pr-pause">暂停</button>
+          </div>
+        `;
+
+        canvas = container.querySelector('#pr-canvas');
+        const wrap = container.querySelector('#pr-wrap');
+
+        function spawnBlock() {
+          const maxPIdx = Math.min(PRIMES.length, 4 + Math.floor(score / 180));
+          const factors = 2 + (Math.random() < Math.min(0.6, score / 600) ? 1 : 0);
+          let val = 1;
+          for (let i = 0; i < factors; i++) {
+            val *= PRIMES[Math.floor(Math.random() * maxPIdx)];
+          }
+          const bw = 74, bh = 42;
+          const x = Math.max(10, Math.min(w - bw - 10, Math.random() * (w - bw - 20) + 10));
+          const speed = 28 + Math.min(65, score * 0.045);
+          blocks.push({ id: nextId++, val, x, y: -bh, w: bw, h: bh, speed });
+        }
+
+        function getActiveBlock() {
+          if (!blocks.length) return null;
+          const chosen = blocks.find(b => b.id === targetId);
+          if (chosen) return chosen;
+          // Default to lowest block
+          return blocks.reduce((a, b) => (b.y > a.y ? b : a), blocks[0]);
+        }
+
+        function explode(x, y, color) {
+          for (let i = 0; i < 14; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 40 + Math.random() * 110;
+            particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 0.45, color });
+          }
+        }
+
+        function updateHUD() {
+          container.querySelector('#pr-score').textContent = `得分: ${score}`;
+          container.querySelector('#pr-combo').textContent = `连击: ${combo}x`;
+          container.querySelector('#pr-best').textContent = `最高: ${stats.primeHigh}`;
+        }
+
+        function step(ts) {
+          if (!running) return;
+          const dt = Math.min(0.05, (ts - lastTime) / 1000);
+          lastTime = ts;
+
+          if (!paused && !gameOver) {
+            spawnTimer -= dt;
+            if (spawnTimer <= 0 || blocks.length === 0) {
+              spawnBlock();
+              spawnTimer = Math.max(1.2, 2.7 - score * 0.0012);
+            }
+            for (const b of blocks) {
+              b.y += b.speed * dt;
+              if (b.y + b.h >= h - 4) {
+                gameOver = true;
+                playErrorSound();
+                if (score > stats.primeHigh) {
+                  stats.primeHigh = score;
+                  saveStats();
+                  updateHUD();
+                }
+                showToast(`游戏结束！最终得分 ${score}`, 2800);
+              }
+            }
+            for (const pt of particles) {
+              pt.x += pt.vx * dt;
+              pt.y += pt.vy * dt;
+              pt.life -= dt;
+            }
+            particles = particles.filter(pt => pt.life > 0);
+          }
+
+          // Render
+          ctx.clearRect(0, 0, w, h);
+          // Danger line
+          ctx.strokeStyle = 'rgba(251,113,133,0.45)';
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath(); ctx.moveTo(0, h - 4); ctx.lineTo(w, h - 4); ctx.stroke();
+          ctx.setLineDash([]);
+
+          const active = getActiveBlock();
+          for (const b of blocks) {
+            const isAct = active && b.id === active.id;
+            ctx.fillStyle = isAct ? '#1e3a5f' : '#1e293b';
+            ctx.strokeStyle = isAct ? '#38bdf8' : '#475569';
+            ctx.lineWidth = isAct ? 3 : 1.5;
+            ctx.beginPath();
+            ctx.roundRect(b.x, b.y, b.w, b.h, 10);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = isAct ? '#f8fafc' : '#cbd5e1';
+            ctx.font = 'bold 20px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(b.val), b.x + b.w / 2, b.y + b.h / 2);
+          }
+
+          for (const pt of particles) {
+            ctx.globalAlpha = Math.max(0, pt.life * 2);
+            ctx.fillStyle = pt.color;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          if (!running || gameOver) {
+            ctx.fillStyle = 'rgba(15,23,42,0.65)';
+            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 20px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(gameOver ? `游戏结束 · 得分 ${score}` : '点击下方「开始游戏」', w / 2, h / 2);
+          }
+
+          rafId = requestAnimationFrame(step);
+        }
+
+        function startGame() {
+          blocks = []; particles = [];
+          score = 0; combo = 0; gameOver = false; paused = false; targetId = null;
+          running = true; spawnTimer = 0.2;
+          lastTime = performance.now();
+          updateHUD();
+          cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(step);
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+          const pos = getCanvasPos(canvas, e);
+          const hit = blocks.find(b => pos.x >= b.x && pos.x <= b.x + b.w && pos.y >= b.y && pos.y <= b.y + b.h);
+          if (hit) { targetId = hit.id; playTone(520, 0.04); }
+        });
+
+        container.querySelectorAll('.prime-btn').forEach(btn => {
+          btn.onclick = () => {
+            if (!running || paused || gameOver) return;
+            const p = Number(btn.dataset.p);
+            const active = getActiveBlock();
+            if (!active) return;
+            if (active.val % p === 0) {
+              active.val = Math.round(active.val / p);
+              combo++;
+              playTone(460 + Math.min(300, combo * 25), 0.07);
+              if (active.val === 1) {
+                score += 20 + combo * 5;
+                explode(active.x + active.w / 2, active.y + active.h / 2, '#34d399');
+                blocks = blocks.filter(b => b.id !== active.id);
+                if (targetId === active.id) targetId = null;
+              } else {
+                score += 10;
+                explode(active.x + active.w / 2, active.y + active.h / 2, '#38bdf8');
+              }
+              if (score > stats.primeHigh) { stats.primeHigh = score; saveStats(); }
+              updateHUD();
+            } else {
+              combo = 0;
+              playErrorSound();
+              btn.classList.remove('shake');
+              void btn.offsetWidth;
+              btn.classList.add('shake');
+              updateHUD();
+            }
+          };
+        });
+
+        container.querySelector('#pr-start').onclick = startGame;
+        container.querySelector('#pr-pause').onclick = () => {
+          if (!running || gameOver) return;
+          paused = !paused;
+          container.querySelector('#pr-pause').textContent = paused ? '继续' : '暂停';
+        };
+
+        function resize() {
+          const rect = wrap.getBoundingClientRect();
+          const res = setupHiDPICanvas(canvas, rect.width, rect.height);
+          ctx = res.ctx; w = res.w; h = res.h;
+          if (!running) {
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = 'bold 16px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('点击下方「开始游戏」开始分解质因数！', w / 2, h / 2);
+          }
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        cleanup = () => {
+          running = false;
+          cancelAnimationFrame(rafId);
+          window.removeEventListener('resize', resize);
+        };
+      },
+      unmount() { cleanup(); }
+    };
+  })();
+
+  /* =========================================================================
+     8. GAME 6: 进阶 24 点 (TARGET 24+ WITH EXACT RATIONALS & BUILT-IN SOLVER)
+     ========================================================================= */
+  const GameTarget24 = (() => {
+    function gcd(a, b) {
+      a = Math.abs(a); b = Math.abs(b);
+      while (b) { const t = a % b; a = b; b = t; }
+      return a || 1;
+    }
+    function rat(n, d = 1) {
+      if (d === 0) return null;
+      if (d < 0) { n = -n; d = -d; }
+      const g = gcd(n, d);
+      return { n: n / g, d: d / g };
+    }
+    function fmtRat(r) { return r.d === 1 ? `${r.n}` : `${r.n}/${r.d}`; }
+    function applyOp(a, b, op) {
+      if (op === '+') return rat(a.n * b.d + b.n * a.d, a.d * b.d);
+      if (op === '-') return rat(a.n * b.d - b.n * a.d, a.d * b.d);
+      if (op === '×') return rat(a.n * b.n, a.d * b.d);
+      if (op === '÷') return b.n === 0 ? null : rat(a.n * b.d, a.d * b.n);
+      if (op === '^') {
+        if (b.d !== 1 || Math.abs(b.n) > 6) return null;
+        if (b.n < 0) {
+          if (a.n === 0) return null;
+          return rat(Math.pow(a.d, -b.n), Math.pow(a.n, -b.n));
+        }
+        const rn = Math.pow(a.n, b.n), rd = Math.pow(a.d, b.n);
+        if (!Number.isSafeInteger(rn) || !Number.isSafeInteger(rd)) return null;
+        return rat(rn, rd);
+      }
+      return null;
+    }
+
+    function solve24(nums, allowPow = false) {
+      const items = nums.map(n => ({ v: rat(n), expr: `${n}` }));
+      const ops = allowPow ? ['+', '-', '×', '÷', '^'] : ['+', '-', '×', '÷'];
+      function dfs(arr) {
+        if (arr.length === 1) {
+          return arr[0].v.d === 1 && arr[0].v.n === 24 ? arr[0].expr : null;
+        }
+        for (let i = 0; i < arr.length; i++) {
+          for (let j = 0; j < arr.length; j++) {
+            if (i === j) continue;
+            const rest = arr.filter((_, k) => k !== i && k !== j);
+            for (const op of ops) {
+              if ((op === '+' || op === '×') && i > j) continue;
+              const res = applyOp(arr[i].v, arr[j].v, op);
+              if (!res || Math.abs(res.n) > 10000 || res.d > 1000) continue;
+              const ans = dfs([...rest, { v: res, expr: `(${arr[i].expr}${op}${arr[j].expr})` }]);
+              if (ans) return ans;
+            }
+          }
+        }
+        return null;
+      }
+      return dfs(items);
+    }
+
+    return {
+      mount(container) {
+        let mode = 'classic'; // classic | adv | daily
+        let dailyIdx = 0;
+        let origNums = [], cards = [], history = [];
+        let selCard = -1, selOp = null, solution = '';
+
+        container.innerHTML = `
+          <div class="panel">
+            <div class="row">
+              <div style="display:flex;gap:6px;">
+                <button class="chip selected" id="t24-m-classic">经典24点</button>
+                <button class="chip" id="t24-m-adv">进阶(含乘方)</button>
+                <button class="chip" id="t24-m-daily">每日5题</button>
+              </div>
+              <span id="t24-cnt" style="font-size:13px;color:var(--emerald);font-weight:700;">已解: ${stats.t24Solved}</span>
+            </div>
+            <p id="t24-sub" style="margin:6px 0 0;font-size:13px;color:var(--muted);">依次点击：数字卡片 → 运算符 → 另一张卡片，合并凑出 24！</p>
+          </div>
+          <div class="cards-24" id="t24-cards"></div>
+          <div class="ops-24" id="t24-ops"></div>
+          <div class="panel">
+            <div class="row">
+              <button class="btn sm" id="t24-undo">撤销</button>
+              <button class="btn sm" id="t24-reset">重置</button>
+              <button class="btn sm amber" id="t24-hint">提示解法</button>
+              <button class="btn sm primary" id="t24-next">换一题</button>
+            </div>
+          </div>
+        `;
+
+        function generateDeal() {
+          const allowPow = mode === 'adv';
+          const rng = mode === 'daily' ? mulberry32(dateSeed() + dailyIdx * 997) : Math.random;
+          for (let tries = 0; tries < 200; tries++) {
+            const nums = Array.from({ length: 4 }, () => Math.floor(rng() * 13) + 1);
+            const sol = solve24(nums, allowPow);
+            if (sol) {
+              origNums = nums;
+              solution = sol;
+              resetBoard();
+              return;
+            }
+          }
+          origNums = [3, 3, 8, 8];
+          solution = '8÷(3-8÷3)';
+          resetBoard();
+        }
+
+        function resetBoard() {
+          cards = origNums.map(n => ({ v: rat(n), used: false }));
+          history = [];
+          selCard = -1; selOp = null;
+          render();
+        }
+
+        function render() {
+          const cWrap = container.querySelector('#t24-cards');
+          cWrap.innerHTML = cards.map((c, i) => {
+            const cls = ['card-24', c.used ? 'used' : '', selCard === i ? 'selected' : ''].join(' ');
+            return `<button class="${cls}" data-i="${i}">${fmtRat(c.v)}</button>`;
+          }).join('');
+          cWrap.querySelectorAll('button').forEach(b => {
+            b.onclick = () => onCardTap(Number(b.dataset.i));
+          });
+
+          const ops = mode === 'adv' ? ['+', '-', '×', '÷', '^', '√', '!'] : ['+', '-', '×', '÷'];
+          const oWrap = container.querySelector('#t24-ops');
+          oWrap.innerHTML = ops.map(op => `<button class="op-btn ${selOp === op ? 'selected' : ''}" data-op="${op}">${op}</button>`).join('');
+          oWrap.querySelectorAll('button').forEach(b => {
+            b.onclick = () => onOpTap(b.dataset.op);
+          });
+
+          if (mode === 'daily') {
+            container.querySelector('#t24-sub').textContent = `离线每日挑战：第 ${dailyIdx + 1} / 5 题`;
+          } else {
+            container.querySelector('#t24-sub').textContent = '依次点击：数字卡片 → 运算符 → 另一张卡片，合并凑出 24！';
+          }
+        }
+
+        function checkWin() {
+          const active = cards.filter(c => !c.used);
+          if (active.length === 1 && active[0].v.d === 1 && active[0].v.n === 24) {
+            playWinSound();
+            stats.t24Solved++;
+            saveStats();
+            container.querySelector('#t24-cnt').textContent = `已解: ${stats.t24Solved}`;
+            showToast('🎉 凑出 24 了！太棒了！', 2400);
+          }
+        }
+
+        function onOpTap(op) {
+          if (selCard < 0) { showToast('请先选中一张数字卡片'); return; }
+          if (op === '√' || op === '!') {
+            const c = cards[selCard].v;
+            if (c.d !== 1 || c.n < 0) { playErrorSound(); return; }
+            let res = null;
+            if (op === '√') {
+              const s = Math.round(Math.sqrt(c.n));
+              if (s * s === c.n) res = rat(s);
+            } else if (op === '!' && c.n <= 6) {
+              let f = 1; for (let k = 2; k <= c.n; k++) f *= k;
+              res = rat(f);
+            }
+            if (!res) { playErrorSound(); showToast('当前数字无法执行该运算'); return; }
+            history.push(JSON.stringify(cards));
+            cards[selCard].v = res;
+            selOp = null;
+            playTone(540, 0.06);
+            render();
+            checkWin();
+            return;
+          }
+          selOp = op;
+          playTone(400, 0.04);
+          render();
+        }
+
+        function onCardTap(i) {
+          if (cards[i].used) return;
+          if (selCard === i) { selCard = -1; selOp = null; render(); return; }
+          if (selCard >= 0 && selOp) {
+            const res = applyOp(cards[selCard].v, cards[i].v, selOp);
+            if (!res) { playErrorSound(); showToast('运算无效（如除以 0）'); return; }
+            history.push(JSON.stringify(cards));
+            cards[selCard].used = true;
+            cards[i].v = res;
+            selCard = i; selOp = null;
+            playTone(540, 0.06);
+            render();
+            checkWin();
+          } else {
+            selCard = i;
+            playTone(440, 0.04);
+            render();
+          }
+        }
+
+        const setMode = (m) => {
+          mode = m;
+          ['classic', 'adv', 'daily'].forEach(k => container.querySelector(`#t24-m-${k}`).classList.toggle('selected', k === m));
+          dailyIdx = 0;
+          generateDeal();
+        };
+        container.querySelector('#t24-m-classic').onclick = () => setMode('classic');
+        container.querySelector('#t24-m-adv').onclick = () => setMode('adv');
+        container.querySelector('#t24-m-daily').onclick = () => setMode('daily');
+        container.querySelector('#t24-undo').onclick = () => {
+          if (!history.length) return;
+          cards = JSON.parse(history.pop());
+          selCard = -1; selOp = null;
+          render();
+        };
+        container.querySelector('#t24-reset').onclick = resetBoard;
+        container.querySelector('#t24-hint').onclick = () => showToast(`参考解法: ${solution}`, 4200);
+        container.querySelector('#t24-next').onclick = () => {
+          if (mode === 'daily') dailyIdx = (dailyIdx + 1) % 5;
+          generateDeal();
+        };
+
+        generateDeal();
+      },
+      unmount() {}
+    };
+  })();
+
+  /* =========================================================================
+     9. GAME 7: 熄灯谜题 (LIGHTS OUT + REAL GF(2) GAUSSIAN ELIMINATION SOLVER)
+     ========================================================================= */
+  const GameLightsOut = (() => {
+    // Solve A x = b (mod 2) via Gaussian Elimination over F_2
+    function solveGF2(size, board) {
+      const n = size * size;
+      const mat = [];
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const row = new Uint8Array(n + 1);
+          const idx = r * size + c;
+          row[idx] = 1;
+          if (r > 0) row[(r - 1) * size + c] = 1;
+          if (r < size - 1) row[(r + 1) * size + c] = 1;
+          if (c > 0) row[r * size + (c - 1)] = 1;
+          if (c < size - 1) row[r * size + (c + 1)] = 1;
+          row[n] = board[idx] ? 1 : 0;
+          mat.push(row);
+        }
+      }
+
+      const pivotCol = new Array(n).fill(-1);
+      let rowPtr = 0;
+      for (let col = 0; col < n && rowPtr < n; col++) {
+        let sel = -1;
+        for (let r = rowPtr; r < n; r++) {
+          if (mat[r][col] === 1) { sel = r; break; }
+        }
+        if (sel === -1) continue;
+        [mat[rowPtr], mat[sel]] = [mat[sel], mat[rowPtr]];
+        pivotCol[rowPtr] = col;
+        for (let r = 0; r < n; r++) {
+          if (r !== rowPtr && mat[r][col] === 1) {
+            for (let k = col; k <= n; k++) mat[r][k] ^= mat[rowPtr][k];
+          }
+        }
+        rowPtr++;
+      }
+
+      // Check consistency
+      for (let r = rowPtr; r < n; r++) {
+        if (mat[r][n] === 1) return null;
+      }
+      const x = new Uint8Array(n);
+      for (let r = 0; r < rowPtr; r++) {
+        x[pivotCol[r]] = mat[r][n];
+      }
+      return x;
+    }
+
+    return {
+      mount(container) {
+        let size = 5, board = [], hints = null, moves = 0, solved = false;
+
+        container.innerHTML = `
+          <div class="panel">
+            <div class="row">
+              <div style="display:flex;gap:6px;">
+                <button class="chip" id="lo-4">4×4</button>
+                <button class="chip selected" id="lo-5">5×5</button>
+                <button class="chip" id="lo-6">6×6</button>
+              </div>
+              <span id="lo-moves" style="font-size:13px;color:var(--cyan);font-weight:700;">步数: 0</span>
+            </div>
+            <p style="margin:6px 0 0;font-size:13px;color:var(--muted);">点击格子会翻转自身及上下左右。把所有灯按灭即通关！</p>
+          </div>
+          <div id="lo-grid" class="lights-grid"></div>
+          <div class="panel">
+            <div class="row">
+              <button class="btn amber" id="lo-solve" style="flex:1;">线性代数提示 (F₂ 高斯消元)</button>
+              <button class="btn primary" id="lo-new">新谜题</button>
+            </div>
+          </div>
+        `;
+
+        function toggle(idx) {
+          const r = Math.floor(idx / size), c = idx % size;
+          const flip = (rr, cc) => {
+            if (rr >= 0 && rr < size && cc >= 0 && cc < size) board[rr * size + cc] ^= 1;
+          };
+          flip(r, c); flip(r - 1, c); flip(r + 1, c); flip(r, c - 1); flip(r, c + 1);
+        }
+
+        function newPuzzle() {
+          board = new Array(size * size).fill(0);
+          const presses = size + 3;
+          for (let i = 0; i < presses; i++) {
+            toggle(Math.floor(Math.random() * size * size));
+          }
+          if (board.every(v => v === 0)) toggle(0);
+          hints = null; moves = 0; solved = false;
+          render();
+        }
+
+        function render() {
+          container.querySelector('#lo-moves').textContent = `步数: ${moves}`;
+          const grid = container.querySelector('#lo-grid');
+          grid.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+          grid.innerHTML = board.map((v, i) => {
+            const cls = ['light-cell', v ? 'on' : '', hints && hints[i] ? 'hint-dot' : ''].join(' ');
+            return `<button class="${cls}" data-i="${i}" aria-label="灯 ${i + 1}"></button>`;
+          }).join('');
+          grid.querySelectorAll('button').forEach(b => {
+            b.onclick = () => {
+              const idx = Number(b.dataset.i);
+              toggle(idx);
+              moves++;
+              if (hints) hints[idx] ^= 1;
+              playTone(board[idx] ? 520 : 340, 0.05);
+              render();
+              if (!solved && board.every(v => v === 0)) {
+                solved = true;
+                stats.lightsCleared++;
+                saveStats();
+                playWinSound();
+                showToast(`💡 全部熄灭！共用 ${moves} 步`, 2600);
+              }
+            };
+          });
+        }
+
+        const setSize = (s) => {
+          size = s;
+          [4, 5, 6].forEach(k => container.querySelector(`#lo-${k}`).classList.toggle('selected', k === s));
+          newPuzzle();
+        };
+        container.querySelector('#lo-4').onclick = () => setSize(4);
+        container.querySelector('#lo-5').onclick = () => setSize(5);
+        container.querySelector('#lo-6').onclick = () => setSize(6);
+        container.querySelector('#lo-new').onclick = newPuzzle;
+        container.querySelector('#lo-solve').onclick = () => {
+          hints = solveGF2(size, board);
+          if (!hints) { showToast('当前状态无解'); return; }
+          const need = hints.reduce((a, b) => a + b, 0);
+          playTone(620, 0.08);
+          showToast(`高斯消元求解完成：按蓝点所示 ${need} 步即可全灭`, 3000);
+          render();
+        };
+
+        newPuzzle();
+      },
+      unmount() {}
+    };
+  })();
+
+  /* =========================================================================
+     10. GAME 8: 数织 NONOGRAM
+     ========================================================================= */
+  const GameNonogram = (() => {
+    const PRESETS = {
+      5: [
+        { name: '爱心', grid: ['01010','11111','11111','01110','00100'] },
+        { name: '圆周率 π', grid: ['11111','01010','01010','01010','10011'] },
+        { name: '笑脸', grid: ['01010','01010','00000','10001','01110'] }
+      ],
+      7: [
+        { name: '小火箭', grid: ['0001000','0011100','0010100','0111110','0111110','1101011','1001001'] },
+        { name: '奖杯', grid: ['1111111','1011101','1111111','0011100','0001000','0011100','0111110'] }
+      ]
+    };
+
+    function randomGrid(size) {
+      return Array.from({ length: size }, () =>
+        Array.from({ length: size }, () => (Math.random() < 0.56 ? 1 : 0))
+      );
+    }
+
+    function getClues(line) {
+      const res = [];
+      let run = 0;
+      for (const v of line) {
+        if (v === 1) run++;
+        else if (run > 0) { res.push(run); run = 0; }
+      }
+      if (run > 0) res.push(run);
+      return res.length ? res : [0];
+    }
+
+    let cleanup = () => {};
+
+    return {
+      mount(container) {
+        let size = 5, target = [], user = [], paintMode = 1; // 1=fill, 2=cross
+        let dragging = false, dragVal = 1, solved = false, sec = 0, timerId = 0;
+
+        container.innerHTML = `
+          <div class="panel">
+            <div class="row">
+              <div style="display:flex;gap:6px;">
+                <button class="chip selected" id="no-5">5×5</button>
+                <button class="chip" id="no-7">7×7</button>
+                <button class="chip" id="no-10">10×10</button>
+              </div>
+              <span id="no-time" style="font-size:13px;color:var(--cyan);font-weight:700;">00:00</span>
+            </div>
+          </div>
+          <div class="panel" style="padding:8px;">
+            <div class="nono-wrap" id="no-wrap"></div>
+          </div>
+          <div class="panel">
+            <div class="row">
+              <div style="display:flex;gap:8px;">
+                <button class="btn active-tool" id="no-m-fill">■ 填充</button>
+                <button class="btn" id="no-m-x">× 标记空白</button>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn sm amber" id="no-check">检查</button>
+                <button class="btn sm primary" id="no-new">换一题</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        function newPuzzle() {
+          solved = false; sec = 0;
+          if (PRESETS[size] && Math.random() < 0.65) {
+            const p = PRESETS[size][Math.floor(Math.random() * PRESETS[size].length)];
+            target = p.grid.map(row => row.split('').map(Number));
+          } else {
+            target = randomGrid(size);
+          }
+          user = Array.from({ length: size }, () => new Array(size).fill(0));
+          render();
+        }
+
+        function lineMatches(rOrC, isRow) {
+          const tLine = isRow ? target[rOrC] : target.map(row => row[rOrC]);
+          const uLine = isRow ? user[rOrC].map(v => v === 1 ? 1 : 0) : user.map(row => row[rOrC] === 1 ? 1 : 0);
+          return JSON.stringify(getClues(tLine)) === JSON.stringify(getClues(uLine));
+        }
+
+        function checkSolved() {
+          for (let i = 0; i < size; i++) {
+            if (!lineMatches(i, true) || !lineMatches(i, false)) return false;
+          }
+          return true;
+        }
+
+        function render() {
+          const cellPx = size === 10 ? 25 : (size === 7 ? 34 : 44);
+          const colClues = Array.from({ length: size }, (_, c) => getClues(target.map(r => r[c])));
+          const rowClues = Array.from({ length: size }, (_, r) => getClues(target[r]));
+
+          let html = '<table class="nono-table"><tr><td></td>';
+          for (let c = 0; c < size; c++) {
+            const done = lineMatches(c, false);
+            html += `<td class="nono-clue-col ${done ? 'nono-clue-done' : ''}">${colClues[c].join('<br>')}</td>`;
+          }
+          html += '</tr>';
+
+          for (let r = 0; r < size; r++) {
+            const done = lineMatches(r, true);
+            html += `<tr><td class="nono-clue-row ${done ? 'nono-clue-done' : ''}">${rowClues[r].join(' ')}</td>`;
+            for (let c = 0; c < size; c++) {
+              const v = user[r][c];
+              const cls = [
+                'nono-cell',
+                v === 1 ? 'filled' : '',
+                (c + 1) % 5 === 0 && c < size - 1 ? 'thick-r' : '',
+                (r + 1) % 5 === 0 && r < size - 1 ? 'thick-b' : ''
+              ].join(' ');
+              html += `<td class="${cls}" data-r="${r}" data-c="${c}" style="width:${cellPx}px;height:${cellPx}px;font-size:${Math.round(cellPx * 0.55)}px;">${v === 2 ? '×' : ''}</td>`;
+            }
+            html += '</tr>';
+          }
+          html += '</table>';
+
+          const wrap = container.querySelector('#no-wrap');
+          wrap.innerHTML = html;
+
+          const applyCell = (el) => {
+            if (!el || !el.classList.contains('nono-cell')) return;
+            const r = Number(el.dataset.r), c = Number(el.dataset.c);
+            if (user[r][c] === dragVal) return;
+            user[r][c] = dragVal;
+            playTone(dragVal === 1 ? 500 : 320, 0.03);
+            render();
+            if (!solved && checkSolved()) {
+              solved = true;
+              stats.nonoSolved++;
+              saveStats();
+              playWinSound();
+              showToast('🎉 数织还原成功！', 2600);
+            }
+          };
+
+          const table = wrap.querySelector('table');
+          table.addEventListener('pointerdown', (e) => {
+            const td = e.target.closest('.nono-cell');
+            if (!td) return;
+            dragging = true;
+            const r = Number(td.dataset.r), c = Number(td.dataset.c);
+            dragVal = user[r][c] === paintMode ? 0 : paintMode;
+            applyCell(td);
+          });
+          table.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            const el = document.elementFromPoint(e.clientX, e.clientY);
+            if (el) applyCell(el.closest('.nono-cell'));
+          });
+        }
+
+        const stopDrag = () => { dragging = false; };
+        window.addEventListener('pointerup', stopDrag);
+
+        timerId = setInterval(() => {
+          if (solved) return;
+          sec++;
+          const m = String(Math.floor(sec / 60)).padStart(2, '0');
+          const s = String(sec % 60).padStart(2, '0');
+          const tEl = container.querySelector('#no-time');
+          if (tEl) tEl.textContent = `${m}:${s}`;
+        }, 1000);
+
+        const setSize = (s) => {
+          size = s;
+          [5, 7, 10].forEach(k => container.querySelector(`#no-${k}`).classList.toggle('selected', k === s));
+          newPuzzle();
+        };
+        container.querySelector('#no-5').onclick = () => setSize(5);
+        container.querySelector('#no-7').onclick = () => setSize(7);
+        container.querySelector('#no-10').onclick = () => setSize(10);
+        container.querySelector('#no-m-fill').onclick = () => {
+          paintMode = 1;
+          container.querySelector('#no-m-fill').classList.add('active-tool');
+          container.querySelector('#no-m-x').classList.remove('active-tool');
+        };
+        container.querySelector('#no-m-x').onclick = () => {
+          paintMode = 2;
+          container.querySelector('#no-m-x').classList.add('active-tool');
+          container.querySelector('#no-m-fill').classList.remove('active-tool');
+        };
+        container.querySelector('#no-check').onclick = () => {
+          let errs = 0;
+          for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+              if (user[r][c] === 1 && target[r][c] === 0) errs++;
+            }
+          }
+          showToast(errs === 0 ? '目前没有填错的格子！' : `有 ${errs} 个涂黑格子与答案不符`, 2200);
+        };
+        container.querySelector('#no-new').onclick = newPuzzle;
+
+        newPuzzle();
+        cleanup = () => {
+          clearInterval(timerId);
+          window.removeEventListener('pointerup', stopDrag);
+        };
+      },
+      unmount() { cleanup(); }
+    };
+  })();
+
+  /* =========================================================================
+     11. GAME 9: 康威生命游戏 (CONWAY'S GAME OF LIFE)
+     ========================================================================= */
+  const GameLife = (() => {
+    const PATTERNS = {
+      glider: [[0,1],[1,2],[2,0],[2,1],[2,2]],
+      lwss: [[0,1],[0,4],[1,0],[2,0],[2,4],[3,0],[3,1],[3,2],[3,3]],
+      rpent: [[0,1],[0,2],[1,0],[1,1],[2,1]],
+      pulsar: [
+        [0,2],[0,3],[0,4],[0,8],[0,9],[0,10],
+        [2,0],[2,5],[2,7],[2,12],[3,0],[3,5],[3,7],[3,12],[4,0],[4,5],[4,7],[4,12],
+        [5,2],[5,3],[5,4],[5,8],[5,9],[5,10],
+        [7,2],[7,3],[7,4],[7,8],[7,9],[7,10],
+        [8,0],[8,5],[8,7],[8,12],[9,0],[9,5],[9,7],[9,12],[10,0],[10,5],[10,7],[10,12],
+        [12,2],[12,3],[12,4],[12,8],[12,9],[12,10]
+      ],
+      gun: [
+        [5,1],[5,2],[6,1],[6,2],[5,11],[6,11],[7,11],[4,12],[8,12],[3,13],[9,13],[3,14],[9,14],
+        [6,15],[4,16],[8,16],[5,17],[6,17],[7,17],[6,18],[3,21],[4,21],[5,21],[3,22],[4,22],[5,22],
+        [2,23],[6,23],[1,25],[2,25],[6,25],[7,25],[3,35],[4,35],[3,36],[4,36]
+      ]
+    };
+
+    let cleanup = () => {};
+
+    return {
+      mount(container) {
+        const COLS = 38, ROWS = 34;
+        let grid = new Uint8Array(COLS * ROWS);
+        let running = false, gen = 0, wrapEdge = true, fps = 8;
+        let timerId = 0, drawing = false, drawState = 1;
+        let canvas, ctx, w = 340, h = 304;
+
+        container.innerHTML = `
+          <div class="panel">
+            <div class="row">
+              <span id="lf-gen" style="font-weight:700;color:var(--cyan);">代数: 0</span>
+              <span id="lf-alive" style="font-size:13px;color:var(--emerald);font-weight:700;">活细胞: 0</span>
+              <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px;">
+                <input type="checkbox" id="lf-wrap-chk" checked /> 边界循环
+              </label>
+            </div>
+          </div>
+          <div class="canvas-wrap" id="lf-wrap" style="height:310px;">
+            <canvas id="lf-canvas"></canvas>
+          </div>
+          <div class="panel" style="margin-top:10px;">
+            <div class="row" style="margin-bottom:8px;">
+              <button class="btn primary" id="lf-play" style="flex:1;">▶ 开始演化</button>
+              <button class="btn sm" id="lf-step">单步</button>
+              <button class="btn sm" id="lf-rand">随机</button>
+              <button class="btn sm rose" id="lf-clear">清空</button>
+            </div>
+            <div class="row" style="margin-bottom:8px;font-size:12px;color:var(--muted);">
+              <span>速度: <b id="lf-spd-v">8</b> 帧/秒</span>
+              <input type="range" id="lf-spd" min="1" max="20" value="8" style="flex:1;max-width:180px;" />
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">经典模板（点击直接放置）：</div>
+            <div class="pill-tabs" id="lf-stamps">
+              <button class="chip" data-p="glider">滑翔机</button>
+              <button class="chip" data-p="lwss">LWSS 飞船</button>
+              <button class="chip" data-p="rpent">R-五格骨牌</button>
+              <button class="chip" data-p="pulsar">脉冲星</button>
+              <button class="chip" data-p="gun">高斯帕滑翔机枪</button>
+            </div>
+          </div>
+        `;
+
+        canvas = container.querySelector('#lf-canvas');
+        const wrap = container.querySelector('#lf-wrap');
+
+        function stepGen() {
+          const next = new Uint8Array(COLS * ROWS);
+          for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+              let n = 0;
+              for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -1; dc <= 1; dc++) {
+                  if (dr === 0 && dc === 0) continue;
+                  let nr = r + dr, nc = c + dc;
+                  if (wrapEdge) {
+                    nr = (nr + ROWS) % ROWS;
+                    nc = (nc + COLS) % COLS;
+                  } else if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
+                  n += grid[nr * COLS + nc];
+                }
+              }
+              const alive = grid[r * COLS + c];
+              next[r * COLS + c] = (alive && (n === 2 || n === 3)) || (!alive && n === 3) ? 1 : 0;
+            }
+          }
+          grid = next;
+          gen++;
+          if (gen > stats.lifeMaxGen) { stats.lifeMaxGen = gen; saveStats(); }
+          render();
+        }
+
+        function render() {
+          ctx.clearRect(0, 0, w, h);
+          const cw = w / COLS, ch = h / ROWS;
+          let aliveCount = 0;
+          ctx.fillStyle = '#34d399';
+          for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+              if (grid[r * COLS + c]) {
+                aliveCount++;
+                ctx.fillRect(c * cw + 0.8, r * ch + 0.8, cw - 1.6, ch - 1.6);
+              }
+            }
+          }
+          ctx.strokeStyle = 'rgba(148,163,184,0.08)';
+          ctx.lineWidth = 1;
+          for (let c = 0; c <= COLS; c++) { ctx.beginPath(); ctx.moveTo(c * cw, 0); ctx.lineTo(c * cw, h); ctx.stroke(); }
+          for (let r = 0; r <= ROWS; r++) { ctx.beginPath(); ctx.moveTo(0, r * ch); ctx.lineTo(w, r * ch); ctx.stroke(); }
+
+          container.querySelector('#lf-gen').textContent = `代数: ${gen}`;
+          container.querySelector('#lf-alive').textContent = `活细胞: ${aliveCount}`;
+        }
+
+        function restartTimer() {
+          clearInterval(timerId);
+          if (running) timerId = setInterval(stepGen, Math.round(1000 / fps));
+        }
+
+        function paintAt(e, first) {
+          const pos = getCanvasPos(canvas, e);
+          const c = Math.floor((pos.x / w) * COLS);
+          const r = Math.floor((pos.y / h) * ROWS);
+          if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return;
+          if (first) drawState = grid[r * COLS + c] ? 0 : 1;
+          grid[r * COLS + c] = drawState;
+          render();
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+          canvas.setPointerCapture(e.pointerId);
+          drawing = true;
+          paintAt(e, true);
+        });
+        canvas.addEventListener('pointermove', (e) => { if (drawing) paintAt(e, false); });
+        canvas.addEventListener('pointerup', () => { drawing = false; });
+
+        container.querySelector('#lf-play').onclick = () => {
+          running = !running;
+          container.querySelector('#lf-play').textContent = running ? '⏸ 暂停' : '▶ 开始演化';
+          restartTimer();
+        };
+        container.querySelector('#lf-step').onclick = stepGen;
+        container.querySelector('#lf-rand').onclick = () => {
+          gen = 0;
+          for (let i = 0; i < grid.length; i++) grid[i] = Math.random() < 0.28 ? 1 : 0;
+          render();
+        };
+        container.querySelector('#lf-clear').onclick = () => {
+          running = false; clearInterval(timerId);
+          container.querySelector('#lf-play').textContent = '▶ 开始演化';
+          grid.fill(0); gen = 0; render();
+        };
+        container.querySelector('#lf-wrap-chk').onchange = (e) => { wrapEdge = e.target.checked; };
+        container.querySelector('#lf-spd').oninput = (e) => {
+          fps = Number(e.target.value);
+          container.querySelector('#lf-spd-v').textContent = fps;
+          restartTimer();
+        };
+
+        container.querySelectorAll('#lf-stamps button').forEach(b => {
+          b.onclick = () => {
+            const pat = PATTERNS[b.dataset.p];
+            grid.fill(0); gen = 0;
+            const offR = b.dataset.p === 'gun' ? 2 : Math.floor(ROWS / 2 - 4);
+            const offC = b.dataset.p === 'gun' ? 1 : Math.floor(COLS / 2 - 5);
+            pat.forEach(([r, c]) => {
+              const rr = r + offR, cc = c + offC;
+              if (rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS) grid[rr * COLS + cc] = 1;
+            });
+            playTone(520, 0.06);
+            render();
+          };
+        });
+
+        function resize() {
+          const rect = wrap.getBoundingClientRect();
+          const res = setupHiDPICanvas(canvas, rect.width, rect.height);
+          ctx = res.ctx; w = res.w; h = res.h;
+          render();
+        }
+        window.addEventListener('resize', resize);
+        // Load default glider
+        PATTERNS.glider.forEach(([r, c]) => { grid[(r + 8) * COLS + (c + 8)] = 1; });
+        resize();
+
+        cleanup = () => {
+          running = false;
+          clearInterval(timerId);
+          window.removeEventListener('resize', resize);
+        };
+      },
+      unmount() { cleanup(); }
+    };
+  })();
+
+  /* =========================================================================
+     12. APP REGISTRY, HUB RENDERING & NAVIGATION
+     ========================================================================= */
+  const CATEGORIES = [
+    {
+      title: '几何与空间直觉', color: '#38bdf8',
+      games: [
+        {
+          id: 'euclid', name: '极简尺规作图', desc: '仅用直尺与圆规，自动吸附交点完成几何构造',
+          module: GameEuclid,
+          stat: () => `已通关 ${stats.euclidCleared.length}/5`,
+          icon: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><circle cx="12" cy="12" r="8"/><line x1="3" y1="21" x2="21" y2="3"/></svg>'
+        },
+        {
+          id: 'optics', name: '光路反射解谜', desc: '多边形与椭圆焦点反射，一杆激光命中目标',
+          module: GameOptics,
+          stat: () => `已通关 ${stats.opticsCleared.length}/6`,
+          icon: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><polyline points="3 18 12 5 21 18"/><circle cx="21" cy="18" r="2" fill="#34d399"/></svg>'
+        },
+        {
+          id: 'planarity', name: '平面图解结', desc: '拖动节点消除所有连线交叉，越往后越上头',
+          module: GamePlanarity,
+          stat: () => `当前第 ${stats.planarityMax} 关`,
+          icon: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><polygon points="12 3 21 19 3 19"/><circle cx="12" cy="3" r="2" fill="#38bdf8"/><circle cx="21" cy="19" r="2" fill="#38bdf8"/><circle cx="3" cy="19" r="2" fill="#38bdf8"/></svg>'
+        }
+      ]
+    },
+    {
+      title: '函数与数感直觉', color: '#fbbf24',
+      games: [
+        {
+          id: 'func', name: '函数图像盲猜', desc: '数学版 Wordle：看图像反推解析式与平移参数',
+          module: GameFuncWordle,
+          stat: () => `胜场 ${stats.funcWins} · 连胜 ${stats.funcStreak}`,
+          icon: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M2 12c3-8 6-8 10 0s7 8 10 0"/></svg>'
+        },
+        {
+          id: 'prime', name: '质因数冲刺', desc: '方块落地前狂点质数键将合数除到 1 消除',
+          module: GamePrimeRush,
+          stat: () => `最高分 ${stats.primeHigh}`,
+          icon: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="4"/><text x="12" y="16" text-anchor="middle" fill="#fb7185" font-size="11" stroke="none" font-weight="bold">2·3</text></svg>'
+        },
+        {
+          id: 't24', name: '进阶 24 点', desc: '精确分数运算，含乘方/阶乘模式与离线每日挑战',
+          module: GameTarget24,
+          stat: () => `已解 ${stats.t24Solved} 题`,
+          icon: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><text x="12" y="16" text-anchor="middle" fill="#fbbf24" font-size="11" stroke="none" font-weight="bold">24</text></svg>'
+        }
+      ]
+    },
+    {
+      title: '逻辑与代数解谜', color: '#34d399',
+      games: [
+        {
+          id: 'lights', name: '熄灯谜题 F₂', desc: '内置有限域高斯消元求解器，一键算最优按法',
+          module: GameLightsOut,
+          stat: () => `已通关 ${stats.lightsCleared} 局`,
+          icon: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="#fbbf24"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="#fbbf24"/></svg>'
+        },
+        {
+          id: 'nono', name: '数织 Nonogram', desc: '支持滑动连涂，根据行列数字线索还原像素画',
+          module: GameNonogram,
+          stat: () => `已解 ${stats.nonoSolved} 题`,
+          icon: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="8" y="8" width="4" height="4" fill="#38bdf8"/><rect x="12" y="12" width="4" height="4" fill="#38bdf8"/></svg>'
+        },
+        {
+          id: 'life', name: '康威生命游戏', desc: '手绘细胞沙盒，内置滑翔机枪、脉冲星等经典模板',
+          module: GameLife,
+          stat: () => `最高演化 ${stats.lifeMaxGen} 代`,
+          icon: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><rect x="10" y="4" width="4" height="4" fill="#34d399"/><rect x="14" y="8" width="4" height="4" fill="#34d399"/><rect x="6" y="12" width="4" height="4" fill="#34d399"/><rect x="10" y="12" width="4" height="4" fill="#34d399"/><rect x="14" y="12" width="4" height="4" fill="#34d399"/></svg>'
+        }
+      ]
+    }
+  ];
+
+  let activeGame = null;
+  const hubView = document.getElementById('hub-view');
+  const stageView = document.getElementById('game-stage');
+  const btnBack = document.getElementById('btn-back');
+  const headerTitle = document.getElementById('header-title');
+  const hubStars = document.getElementById('hub-stars');
+  const btnSound = document.getElementById('btn-sound');
+
+  function updateStarsBadge() {
+    hubStars.textContent = `★ ${calcTotalStars()}`;
+  }
+
+  function updateSoundBtn() {
+    btnSound.textContent = stats.sound ? '🔊' : '🔇';
+  }
+
+  function renderHub() {
+    const container = document.getElementById('hub-categories');
+    container.innerHTML = CATEGORIES.map(cat => `
+      <section class="cat-section">
+        <h3 class="cat-title"><span class="cat-dot" style="background:${cat.color}"></span>${cat.title}</h3>
+        <div class="game-grid">
+          ${cat.games.map(g => `
+            <button class="game-card" data-id="${g.id}">
+              <div class="game-icon">${g.icon}</div>
+              <div class="game-info">
+                <h3>${g.name}</h3>
+                <p>${g.desc}</p>
+                <span class="game-stat">${g.stat()}</span>
+              </div>
+            </button>
+          `).join('')}
+        </div>
+      </section>
+    `).join('');
+
+    container.querySelectorAll('.game-card').forEach(card => {
+      card.onclick = () => openGame(card.dataset.id);
+    });
+    updateStarsBadge();
+  }
+
+  function openGame(id) {
+    let found = null;
+    for (const c of CATEGORIES) {
+      const g = c.games.find(x => x.id === id);
+      if (g) { found = g; break; }
+    }
+    if (!found) return;
+    if (activeGame && activeGame.module.unmount) activeGame.module.unmount();
+
+    activeGame = found;
+    hubView.style.display = 'none';
+    stageView.classList.add('active');
+    btnBack.style.display = 'inline-flex';
+    headerTitle.textContent = found.name;
+    window.scrollTo(0, 0);
+    found.module.mount(stageView);
+  }
+
+  function goHome() {
+    if (activeGame && activeGame.module.unmount) activeGame.module.unmount();
+    activeGame = null;
+    stageView.innerHTML = '';
+    stageView.classList.remove('active');
+    hubView.style.display = 'block';
+    btnBack.style.display = 'none';
+    headerTitle.textContent = '数学游乐场';
+    renderHub();
+  }
+
+  btnBack.onclick = goHome;
+  btnSound.onclick = () => {
+    stats.sound = !stats.sound;
+    saveStats();
+    updateSoundBtn();
+    if (stats.sound) playTone(560, 0.08);
+  };
+
+  updateSoundBtn();
+  renderHub();
+})();
+</script>
+</body>
+</html>
